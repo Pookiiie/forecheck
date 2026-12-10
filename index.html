@@ -2507,6 +2507,47 @@ async function renderStatus(banner) {
     paint();
   }
 }
+/* ---------- game alerts (Web Push). The public key below pairs with a private key kept as a GitHub secret;
+   a GitHub job checks the schedule every 5 minutes and sends the alert. Nothing about you is stored in the repo. ---------- */
+const VAPID_PUB = 'BAzZCeigPuhwyG4aQLeZnp4nf4HG4AkYJbdriANYK-f0-CUACgX1ctDsZKkO7-m1fzpUWAprhuC_7qjcMDjT7B4';
+const standalone = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+const b64u = s => { const p = '='.repeat((4 - s.length % 4) % 4); return Uint8Array.from(atob((s + p).replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)); };
+const alertCode = sub => 'FCA1.' + btoa(unescape(encodeURIComponent(JSON.stringify({ s: sub.toJSON(), nhl: CFG.favNHL || 'MTL', nfl: CFG.favNFL || '', w: myWatch() })))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+async function pushSub() { try { const r = await navigator.serviceWorker.ready; return await r.pushManager.getSubscription(); } catch (e) { return null; } }
+async function drawAlerts() {
+  const box = $('#sfAlerts'), msg = $('#sfAlertMsg'); if (!box) return;
+  const say = (t, red) => { msg.style.color = red ? 'var(--red)' : ''; msg.textContent = t; };
+  if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
+    box.innerHTML = `<div class="row"><span class="k">${standalone() ? 'Not supported on this device' : 'Open Forecheck from your Home Screen'}</span></div>`;
+    if (!standalone()) say('iPhone only allows alerts for apps added to the Home Screen: in Safari tap Share, then Add to Home Screen, and open Forecheck from there.');
+    return;
+  }
+  const sub = Notification.permission === 'granted' ? await pushSub() : null;
+  if (sub) {
+    box.innerHTML = `<div class="row"><span class="k">This iPhone</span><span>On ✓</span></div><button class="row btn" id="sfAlertCopy" style="border-top:1px solid var(--sep)">Copy alert code</button><button class="row btn red" id="sfAlertOff" style="border-top:1px solid var(--sep)">Turn off alerts</button>`;
+    $('#sfAlertCopy').onclick = () => copyAlertCode(sub, say);
+    $('#sfAlertOff').onclick = async () => { try { await sub.unsubscribe(); } catch (e) {} LS.del('pushSub'); say('Alerts are off on this iPhone.'); drawAlerts(); };
+    return;
+  }
+  if (Notification.permission === 'denied') { box.innerHTML = `<div class="row"><span class="k">Blocked</span></div>`; say('Notifications are turned off for Forecheck. Turn them on in iPhone Settings › Notifications › Forecheck, then come back here.', true); return; }
+  box.innerHTML = `<button class="row btn" id="sfAlertOn">Turn on game alerts</button>`;
+  $('#sfAlertOn').onclick = async () => {
+    try {
+      if (await Notification.requestPermission() !== 'granted') { drawAlerts(); return; }
+      const r = await navigator.serviceWorker.ready;
+      const s = await r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(VAPID_PUB) });
+      LS.set('pushSub', 1); await drawAlerts(); copyAlertCode(s, say);
+    } catch (e) { say('Couldn’t turn on alerts (' + e.message + ').', true); }
+  };
+}
+function copyAlertCode(sub, say) {
+  const code = alertCode(sub);
+  const done = () => say('✓ Alert code copied. Send it to Claude once to finish setup. Copy it again if you change your favourite teams or services.');
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(done, () => { prompt('Copy this alert code', code); });
+  else prompt('Copy this alert code', code);
+}
+// opening a game from an alert: ?g=nhl:401… at launch, or a message from the service worker when the app is already open
+function openFromAlert(g) { const m = /^(nhl|nfl):(\w+)$/.exec(g || ''); if (m) openGame(m[1], m[2]); }
 function openSettings(banner) {
   openSheet('settings', 'Settings', 'Back');
   $('#shRight').innerHTML = '<button class="done" id="sfSave">Save</button>';
@@ -2522,6 +2563,8 @@ function openSettings(banner) {
     <label class="row"><span class="k">Habs look</span><select id="sfIce">${[['glass', 'Glacier glass'], ['dark', 'Night rink'], ['light', 'Fresh sheet']].map(([v, l]) => `<option value="${v}" ${(CFG.look || 'glass') === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label></div></section>
   <section class="sec flush"><h2><span>Habs: your services</span></h2><div id="sfWatch"></div></section>
   <p class="foot">Tap in order of preference. Each Habs game shows only the first one carrying it; the others are listed in small print in the game details.</p>
+  <section class="sec flush"><h2><span>Game alerts</span></h2><div id="sfAlerts"></div></section>
+  <p class="foot" id="sfAlertMsg" role="status">A notification about an hour before each Habs and Vikings game, with where to watch. Tapping it opens the game.</p>
   <section class="sec flush"><h2><span>Sleeper</span></h2><div>
     <label class="row"><span class="k">League ID</span><input id="sfSl" inputmode="numeric" autocomplete="off" value="${esc(CFG.sleeperLeague)}" placeholder="Required"></label>
     <label class="row"><span class="k">Your team</span><select id="sfSlTeam"><option value="${esc(CFG.sleeperRoster)}">${CFG.sleeperRoster ? 'Loading…' : 'Load teams first'}</option></select></label>
@@ -2566,6 +2609,7 @@ function openSettings(banner) {
   $('#sfCbsOpen').onclick = e => { if (!CFG.cbsLeagueUrl) { e.preventDefault(); $('#sfCbsUrl').focus(); } };
   $('#sfCbsUrl').onchange = () => { const u = leagueUrl($('#sfCbsUrl').value); if ($('#sfCbsUrl').value.trim() && !u) { toast('That doesn\u2019t look like a CBS league link'); return; } CFG.cbsLeagueUrl = u; $('#sfCbsUrl').value = u; saveCfg(); setOpen(); if (u) toast('League page saved'); };
   $('#sfCbsDiag').onclick = async () => { if (!CFG.cbsToken) { toast('Add your CBS token first'); return; } const txt = await cbsDiagnostics(); try { await navigator.clipboard.writeText(txt); toast('Copied (field names only, no scores or token)'); } catch (e) { $('#sfMsg').textContent = txt; } };
+  drawAlerts();
   let watchSel = myWatch().slice();
   const drawWatch = () => { $('#sfWatch').innerHTML = Object.entries(PROV).map(([k, P]) => { const i = watchSel.indexOf(k); return `<button class="row svc${i >= 0 ? ' on' : ''}" data-svc="${k}" aria-pressed="${i >= 0}"><span class="n">${i >= 0 ? i + 1 : ''}</span><span class="k">${esc(P.app)}<small>${esc([P.tv && P.tv !== P.app ? P.tv + ' on TV' : '', P.lang].filter(Boolean).join(' · '))}</small></span></button>`; }).join(''); };
   drawWatch();
@@ -2692,6 +2736,8 @@ applyIce();
 $('#nhlTabLbl').textContent = nhlName();
 setTab(S.tab === 'nhl' ? 'nhl' : 'nfl');
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.openGame) openFromAlert(e.data.openGame); });
+{ const g = new URLSearchParams(location.search).get('g'); if (g) { history.replaceState(null, '', location.pathname); openFromAlert(g); } }
 </script>
 </body>
 </html>

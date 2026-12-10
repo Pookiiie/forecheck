@@ -1,0 +1,45 @@
+# Forecheck game alerts: a push notification about an hour before Habs and Vikings games.
+# Runs every 5 minutes (GitHub may start it a few minutes late; the 62-minute window allows for that).
+# Secrets: VAPID_PRIVATE and PUSH_SUBS. Nothing personal is committed or logged.
+name: Game alerts
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'send (normal), test (send the next game now) or dry (log only)'
+        default: test
+        type: choice
+        options: [test, dry, send]
+permissions:
+  contents: read
+concurrency:
+  group: game-alerts
+  cancel-in-progress: false
+jobs:
+  alert:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools/alerts
+      - uses: actions/cache/restore@v4
+        with:
+          path: alerts-state
+          key: alerts-sent-${{ github.run_id }}
+          restore-keys: alerts-sent-
+      - run: npm i --prefix tools/alerts --no-save --no-package-lock --silent web-push@3.6.7
+      - run: node tools/alerts/send.js
+        env:
+          MODE: ${{ inputs.mode || 'send' }}
+          VAPID_PRIVATE: ${{ secrets.VAPID_PRIVATE }}
+          PUSH_SUBS: ${{ secrets.PUSH_SUBS }}
+      - id: chg
+        run: if [ -f alerts-state/sent.json.changed ]; then rm alerts-state/sent.json.changed; echo yes=1 >> "$GITHUB_OUTPUT"; fi
+      - if: steps.chg.outputs.yes == '1'
+        uses: actions/cache/save@v4
+        with:
+          path: alerts-state
+          key: alerts-sent-${{ github.run_id }}
