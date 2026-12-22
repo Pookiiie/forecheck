@@ -1,0 +1,31 @@
+# Keeps habs-tv.json (which channel carries each Habs game) in step with the NHL's broadcast list, once a day.
+name: Habs channels
+on:
+  schedule:
+    - cron: '23 9 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: habs-tv
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: node tools/habs-tv/refresh.js
+      - name: Save the new list
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- habs-tv.json; then echo "Nothing to save."; exit 0; fi
+          git config user.name "$(git log -1 --format=%an)"
+          git config user.email "$(git log -1 --format=%ae)"
+          git commit -m "Habs channels: refreshed from the NHL's broadcast list" -- habs-tv.json
+          git pull --rebase
+          git push
+          # a push made by a job doesn't rebuild the site by itself
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"

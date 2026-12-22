@@ -16,6 +16,5 @@ Open the site, then on iPhone use **Share → Add to Home Screen** to install it
 Nothing personal is in this repository. League IDs, your teams and the CBS token are entered in
 **Settings** (gear icon) and stored only on the device. A setup code fills them in one go.
 
-"Where to watch" uses rules for the 2026–27 Canadian rights (Bell/TSN/CTV/RDS and DAZN for the NFL;
-TSN2/RDS, Sportsnet, TVA Sports and Prime Video for the NHL). Sunday-afternoon NFL picks change weekly,
-so the app links to TSN's schedule for those.
+"Where to watch" (Habs games) comes from the NHL's own Canadian broadcast list. `.github/workflows/habs-tv.yml`
+runs `tools/habs-tv/refresh.js` once a day and commits `habs-tv.json` when the list changes.
