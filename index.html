@@ -103,15 +103,7 @@ body[data-sport="nfl"] .scroll{ /* Stadium night */
   --fg2:#a9bfae;--fg3:#62806b;
   background:repeating-linear-gradient(90deg,rgba(255,255,255,.022) 0 34px,transparent 34px 68px),radial-gradient(140% 55% at 50% -8%,#22603a 0%,#0e2918 46%,#08140d 100%) #08140d}
 body[data-sport="nfl"] .tile,body[data-sport="nfl"] .hero,body[data-sport="nfl"] .sec,body[data-sport="nfl"] .fxc,body[data-sport="nfl"] .empty{border:1px solid rgba(255,255,255,.1)}
-body[data-sport="nhl"] .scroll{ /* Night rink */
-  --card:#122131;--card2:#193049;--well:#0d1925;--sep:rgba(170,205,235,.12);--fill:rgba(170,205,235,.09);--fg2:#9fb6cc;--fg3:#5f7790;--rink:#16222f;--rinkline:#2b3d50;
-  }
 body[data-sport="nhl"] .tile,body[data-sport="nhl"] .hero,body[data-sport="nhl"] .sec,body[data-sport="nhl"] .cal{border:1px solid rgba(255,255,255,.1)}
-body[data-sport="nhl"][data-ice="light"] .scroll{ /* Fresh sheet */
-  --card:#ffffff;--card2:#eef3f8;--well:#f1f5f9;--sep:rgba(12,29,43,.1);--fill:rgba(12,29,43,.06);--fg:#0c1d2b;--fg2:#4f6579;--fg3:#93a5b6;--rink:#f4f8fb;--rinkline:#c8d6e2;
-  color:var(--fg);color-scheme:light;
-  }
-body[data-sport="nhl"][data-ice="light"] .tile,body[data-sport="nhl"][data-ice="light"] .hero,body[data-sport="nhl"][data-ice="light"] .sec,body[data-sport="nhl"][data-ice="light"] .cal{border-color:rgba(12,29,43,.08);box-shadow:0 1px 2px rgba(12,29,43,.06)}
 
 body[data-sport="nhl"][data-ice="glass"] .scroll{ /* Glacier glass */
   --card:rgba(205,236,255,.10);--card2:rgba(205,236,255,.17);--well:rgba(6,20,36,.38);--sep:rgba(215,242,255,.16);--fill:rgba(215,242,255,.1);
@@ -125,8 +117,6 @@ body[data-sport="nhl"][data-ice="glass"] .cd.x{background:transparent}
 /* rink-ice texture is drawn once on the device (iceTexture) and set as --habsbg */
 body[data-sport="nhl"][data-ice] .scroll{background:var(--habsbg,none) center top/cover no-repeat,var(--icebase,#0b1622)}
 body[data-sport="nhl"][data-ice="glass"]{--icebase:#0b2135}
-body[data-sport="nhl"][data-ice="dark"]{--icebase:#0c1824}
-body[data-sport="nhl"][data-ice="light"]{--icebase:#d3e1ec}
 
 /* ---------- standings ---------- */
 .stc{display:flex;align-items:center;gap:10px;width:100%;background:var(--card);border-radius:10px;padding:7px 10px;min-width:0}
@@ -176,17 +166,12 @@ button.stc:active{opacity:.8}
 .cd img{width:32px;height:32px;object-fit:contain;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25));position:relative;z-index:1}
 /* away: a big, faint, cropped @ sits behind the logo */
 .cd .at{position:absolute;left:-4px;bottom:-10px;font:300 44px/1 var(--ui);color:rgba(255,255,255,.10);z-index:0!important;pointer-events:none}
-body[data-ice="light"] .cd .at{color:rgba(12,29,43,.08)!important}
 .cd.W{background:color-mix(in srgb,var(--green) 34%,transparent)!important}
 .cd.L{background:color-mix(in srgb,var(--red) 34%,transparent)!important}
 .cd.O{background:color-mix(in srgb,var(--amber) 36%,transparent)!important}
-body[data-ice="light"] .cd.W{background:color-mix(in srgb,var(--green) 26%,#fff)!important}
-body[data-ice="light"] .cd.L{background:color-mix(in srgb,var(--red) 22%,#fff)!important}
-body[data-ice="light"] .cd.O{background:color-mix(in srgb,var(--amber) 26%,#fff)!important}
 .cd .dn,.cd .at{z-index:1}
 .cd.W .dn,.cd.L .dn,.cd.O .dn{color:#fff;font-weight:700}
 .cd.W .at,.cd.L .at,.cd.O .at{color:rgba(255,255,255,.12)}
-body[data-ice="light"] .cd.W .dn,body[data-ice="light"] .cd.L .dn,body[data-ice="light"] .cd.O .dn,body[data-ice="light"] .cd.W .at,body[data-ice="light"] .cd.L .at,body[data-ice="light"] .cd.O .at{color:#0c1d2b}
 .cd.today{box-shadow:inset 0 0 0 1.5px var(--tint)}
 button.cd:active{opacity:.7}
 .cal-k{display:flex;gap:10px;margin-top:5px;font:500 10.5px var(--ui);color:var(--fg3);flex-wrap:wrap}
@@ -194,7 +179,6 @@ button.cd:active{opacity:.7}
 
 /* ---------- section labels ---------- */
 .lbl{display:flex;align-items:baseline;gap:8px;margin:8px 4px -2px;font:700 12px var(--bc);letter-spacing:.14em;text-transform:uppercase;color:var(--fg2);text-shadow:0 1px 2px rgba(0,0,0,.25)}
-body[data-ice="light"] .lbl{text-shadow:none}
 .lbl .r{margin-left:auto;letter-spacing:.04em;text-transform:none;font:500 12px var(--ui)}
 .lbl.live{color:var(--red)}
 .lbl.live::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--red);align-self:center}
@@ -689,6 +673,12 @@ svg text{font-family:var(--bc)}
 .row input{color:var(--fg)}
 .row.btn{justify-content:center;color:var(--tint);font:700 15px var(--bc);letter-spacing:.08em;text-transform:uppercase;width:100%}
 .row.btn.red{color:var(--red)}
+.how{background:var(--card);border-radius:10px;overflow:hidden}
+.how summary{display:flex;align-items:center;min-height:44px;padding:0 12px;font-size:15px;list-style:none;cursor:pointer}
+.how summary::-webkit-details-marker{display:none}
+.how summary::after{content:"";width:8px;height:8px;margin-left:auto;border:solid var(--fg3);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px);transition:transform .15s}
+.how[open] summary::after{transform:rotate(-135deg) translate(-2px,-2px)}
+.how>div{display:grid;gap:10px;padding:2px 10px 12px}
 .row.btn:active{background:var(--fill)}
 textarea{display:block;width:100%;min-height:76px;border:0;background:none;color:var(--fg);font:16px/1.4 ui-monospace,Menlo,monospace;padding:11px 12px;resize:vertical}
 .banner{padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--green) 16%,var(--card));color:var(--green);font:600 14px var(--ui)}
@@ -744,7 +734,7 @@ const TZ = 'America/Toronto';
 const NFL_TEAMS = 'ARI ATL BAL BUF CAR CHI CIN CLE DAL DEN DET GB HOU IND JAX KC LAC LAR LV MIA MIN NE NO NYG NYJ PHI PIT SEA SF TB TEN WSH'.split(' ');
 const NHL_TEAMS = 'ANA BOS BUF CAR CBJ CGY CHI COL DAL DET EDM FLA LA MIN MTL NJ NSH NYI NYR OTT PHI PIT SEA SJ STL TB TOR UTA VAN VGK WPG WSH'.split(' ');
 const PATH = { nfl: 'football/nfl', nhl: 'hockey/nhl' };
-const cardHex = () => document.body.dataset.sport === 'nhl' ? ({ light: '#ffffff', dark: '#122131' }[CFG.look] || '#1d3a55') : '#15281b';
+const cardHex = () => document.body.dataset.sport === 'nhl' ? '#1d3a55' : '#15281b';
 
 /* ---------- helpers ---------- */
 const $ = (s, r = document) => r.querySelector(s);
@@ -755,7 +745,7 @@ const LS = {
   set(k, v) { try { localStorage.setItem('fc_' + k, JSON.stringify(v)); } catch (e) {} },
   del(k) { try { localStorage.removeItem('fc_' + k); } catch (e) {} }
 };
-const DEFAULTS = { look: 'glass', watch: ['rds', 'sn'], favNFL: 'MIN', favNHL: 'MTL', sleeperLeague: '', sleeperRoster: '', cbsToken: '', cbsTeam: '', cbsTokenAt: 0, cbsLeagueUrl: '' };
+const DEFAULTS = { watch: ['rds', 'sn'], favNFL: 'MIN', favNHL: 'MTL', sleeperLeague: '', sleeperRoster: '', cbsToken: '', cbsTeam: '', cbsTokenAt: 0, cbsLeagueUrl: '' };
 let CFG = Object.assign({}, DEFAULTS, LS.get('cfg', {}));
 const saveCfg = () => LS.set('cfg', CFG);
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, 2400); }
@@ -830,8 +820,7 @@ function mkGame(sp, ev) {
 const isFav = (sp, abbr) => abbr && abbr === (sp === 'nfl' ? CFG.favNFL : CFG.favNHL);
 const hasFav = g => isFav(g.sp, g.home.abbr) || isFav(g.sp, g.away.abbr);
 const FB = "this.onerror=null;this.src=this.dataset.fb";
-const lightIce = () => document.body.dataset.sport === 'nhl' && CFG.look === 'light';
-const logo = (t, onColour, ctx = 'std') => { const u = !onColour && lightIce() ? t.logo : t.logoDark; const f = LOGO_FIT[u]; return `<img class="lgo" data-ctx="${ctx}" src="${esc(u)}" data-fb="${esc(t.logo)}" onerror="${FB}" alt="" decoding="async"${f && f[ctx] ? ` style="transform:${f[ctx]}"` : ''}>`; };
+const logo = (t, onColour, ctx = 'std') => { const u = t.logoDark; const f = LOGO_FIT[u]; return `<img class="lgo" data-ctx="${ctx}" src="${esc(u)}" data-fb="${esc(t.logo)}" onerror="${FB}" alt="" decoding="async"${f && f[ctx] ? ` style="transform:${f[ctx]}"` : ''}>`; };
 /* Optical logo sizing: logos fill their square very differently (a round crest ~70%, a wordmark ~20%).
    Measure each logo's opaque area once and scale it toward the same visual weight. */
 const LOGO_FIT = {}, LOGO_PENDING = {};
@@ -916,8 +905,8 @@ const PROV = {
   prime: { name: 'Prime Video', bug: 'Prime', app: 'Prime Video', short: 'Prime', tv: '', lang: 'EN/FR' }
 };
 const PV = (p, note) => ({ p, note });
-/* The NHL's own Canadian TV list for each Habs game (habs-tv.json, refreshed by a GitHub Action since the NHL API can't be read
-   from the browser). National networks plus the Habs' own regional ones (RDS, TSN2); other teams' regional feeds are left out. */
+/* The NHL's own Canadian TV list for each Habs game (habs-tv.json, refreshed daily by .github/workflows/habs-tv.yml since the NHL API
+   can't be read from the browser). National networks plus the Habs' own regional ones (RDS, TSN2); other teams' regional feeds are left out. */
 let HTV = null;
 const loadHabsTV = () => cached('habsTV', 30 * 6e4, () => fetch('habs-tv.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null)).then(j => { HTV = j; }).catch(() => {});
 const NETP = n => /^SN/i.test(n) ? 'sn' : /^TVA/i.test(n) ? 'tva' : /^RDS/i.test(n) ? 'rds' : /^TSN/i.test(n) ? 'tsn' : /prime/i.test(n) ? 'prime' : null;
@@ -978,7 +967,7 @@ function gauge(si, g) {
 /* ---------- your fantasy players, by NFL team ---------- */
 const TEAM_FIX = { WAS: 'WSH', JAC: 'JAX', LA: 'LAR', OAK: 'LV', SD: 'LAC' };
 const nflAbbr = a => TEAM_FIX[a] || a;
-const FX = { data: {}, byTeam: {}, ready: false };
+const FX = { data: {}, byTeam: {}, ready: false, over: false };
 const lastName = n => { const p = String(n || '').replace(/ (Jr\.?|Sr\.?|II|III|IV)$/i, '').split(' '); return p.length > 1 ? p.slice(1).join(' ') : p[0]; };
 const isDef = pos => /^(DEF|DST|D\/ST|D|TD)$/i.test(String(pos || '').trim());
 function buildByTeam() {
@@ -1198,11 +1187,18 @@ async function nflScoreboardNow() {
   return j;
 }
 async function nflNow() { return cached('nflnow', 15e3, async () => nflModel(await nflScoreboardNow())); }
+/* Fantasy is over once the NFL playoffs start: week numbers restart at 1 there, so CBS and Sleeper would be asked for the wrong week */
+const fantasyOver = nfl => +nfl.st > 2;
 async function loadFantasy(nfl) {
   const out = {}; const jobs = [];
+  if (fantasyOver(nfl)) { FX.over = true; FX.data = out; MY_NAMES.clear(); buildByTeam(); return out; }
+  FX.over = false;
   if (CFG.sleeperLeague) jobs.push(sleeperData(nfl).then(m => out.sv = m).catch(e => out.svErr = e.message));
   if (CFG.cbsToken) jobs.push(cbsData(nfl).then(m => out.cv = m).catch(e => out.cvErr = e.message));
-  await Promise.all(jobs); FX.data = out; buildByTeam();
+  await Promise.all(jobs);
+  // last week of the season: a league with no matchup left has finished
+  if (+nfl.st === 2 && +nfl.week >= 18) ['sv', 'cv'].forEach(k => { if (out[k] && out[k].me && !out[k].opp) delete out[k]; });
+  FX.data = out; buildByTeam();
   ['sv', 'cv'].forEach(k => { try { if (out[k]) wpRecord(k, out[k]); } catch (e) {} });
   return out;
 }
@@ -1329,6 +1325,7 @@ function wpScrubEnd(e) { const box = e.target.closest && e.target.closest('.wpg'
 
 /* Your matchups: one compact block, a row per league (score, win bar, projection, lineup alerts). Every row opens the same screens as before. */
 function fxCards() {
+  if (FX.over) return '';
   const d = FX.data; const rows = [];
   const msg = (k, tag, attr, main, sub, col) => rows.push(`<button class="cf msg" ${attr}><span class="tg">${esc(tag)}</span><span><b style="color:var(--${col})">${main}</b>${sub ? `<small>${sub}</small>` : ''}</span></button>`);
   [['sv', 'PFL'], ['cv', 'BELL']].forEach(([k, def]) => {
@@ -1393,25 +1390,16 @@ function shiftWeek(d) {
 }
 
 /* ---------- rink ice texture (drawn once, seeded so it's the same every time) ---------- */
-const ICE = {};
 function seeded(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-function iceTexture(look) {
+function iceTexture() {
   const W = 840, H = 1800, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); const r = seeded(1909);
-  if (look === 'glass') { const g = x.createRadialGradient(W * .2, -40, 0, W * .2, -40, H * 1.05); g.addColorStop(0, '#2c6f9c'); g.addColorStop(.42, '#14365a'); g.addColorStop(1, '#091a2c'); x.fillStyle = g; }
-  else if (look === 'light') { const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#dde9f2'); g.addColorStop(1, '#c6d7e5'); x.fillStyle = g; }
-  else { const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#112233'); g.addColorStop(1, '#0a1520'); x.fillStyle = g; }
+  { const g = x.createRadialGradient(W * .2, -40, 0, W * .2, -40, H * 1.05); g.addColorStop(0, '#2c6f9c'); g.addColorStop(.42, '#14365a'); g.addColorStop(1, '#091a2c'); x.fillStyle = g; }
   x.fillRect(0, 0, W, H);
-  const light = look === 'light';
   // cloudy, uneven ice
-  for (let i = 0; i < 90; i++) { const cx = r() * W, cy = r() * H, rad = 40 + r() * 220; const g = x.createRadialGradient(cx, cy, 0, cx, cy, rad); const a = (light ? .22 : look === 'glass' ? .07 : .05) * r(); g.addColorStop(0, `rgba(255,255,255,${a})`); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(cx - rad, cy - rad, rad * 2, rad * 2); }
-  // rink markings under the ice
-  if (look !== 'glass') {
-    x.fillStyle = light ? 'rgba(200,16,46,.28)' : 'rgba(208,20,47,.28)'; x.fillRect(W / 2 - 6, 0, 12, H);
-    x.fillStyle = light ? 'rgba(29,79,145,.24)' : 'rgba(61,123,224,.22)'; x.fillRect(W * .21, 0, 16, H); x.fillRect(W * .79 - 16, 0, 16, H);
-  }
+  for (let i = 0; i < 90; i++) { const cx = r() * W, cy = r() * H, rad = 40 + r() * 220; const g = x.createRadialGradient(cx, cy, 0, cx, cy, rad); const a = .07 * r(); g.addColorStop(0, `rgba(255,255,255,${a})`); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(cx - rad, cy - rad, rad * 2, rad * 2); }
   // skate scratches: long, slightly curved, criss-crossing, some in blade pairs
-  const amax = light ? .5 : look === 'glass' ? .2 : .16;
-  const stroke = (a, w) => { x.strokeStyle = light ? `rgba(255,255,255,${a})` : `rgba(226,243,255,${a})`; x.lineWidth = w; };
+  const amax = .2;
+  const stroke = (a, w) => { x.strokeStyle = `rgba(226,243,255,${a})`; x.lineWidth = w; };
   for (let i = 0; i < 190; i++) {
     const x0 = r() * W * 1.4 - W * .2, y0 = r() * H * 1.2 - H * .1, ang = r() * Math.PI, len = 120 + r() * r() * 1700;
     const x1 = x0 + Math.cos(ang) * len, y1 = y0 + Math.sin(ang) * len; const bend = (r() - .5) * len * .12;
@@ -1421,13 +1409,13 @@ function iceTexture(look) {
     if (r() < .3) { const o = 3 + r() * 4, ox = -Math.sin(ang) * o, oy = Math.cos(ang) * o; stroke(a * .7, w * .8); x.beginPath(); x.moveTo(x0 + ox, y0 + oy); x.quadraticCurveTo(mx + ox, my + oy, x1 + ox, y1 + oy); x.stroke(); }
   }
   // snow shavings
-  for (let i = 0; i < 160; i++) { x.fillStyle = `rgba(255,255,255,${(light ? .5 : .35) * r()})`; x.beginPath(); x.arc(r() * W, r() * H, .5 + r() * 1.6, 0, 6.3); x.fill(); }
-  if (look === 'glass') { // frost blooming from the top corners
+  for (let i = 0; i < 160; i++) { x.fillStyle = `rgba(255,255,255,${.35 * r()})`; x.beginPath(); x.arc(r() * W, r() * H, .5 + r() * 1.6, 0, 6.3); x.fill(); }
+  { // frost blooming from the top corners
     [[0, 0, 330, .42], [W, 0, 360, .28]].forEach(([cx, cy, rad, a]) => { const g = x.createRadialGradient(cx, cy, 0, cx, cy, rad); g.addColorStop(0, `rgba(235,249,255,${a})`); g.addColorStop(1, 'rgba(235,249,255,0)'); x.fillStyle = g; x.fillRect(0, 0, W, rad); });
   }
   return new Promise(res => c.toBlob(b => res(b ? URL.createObjectURL(b) : c.toDataURL('image/jpeg', .85)), 'image/jpeg', .86));
 }
-async function applyIce() { const look = CFG.look || 'glass'; document.body.dataset.ice = look; try { if (!ICE[look]) ICE[look] = await iceTexture(look); if ((CFG.look || 'glass') === look) document.body.style.setProperty('--habsbg', `url("${ICE[look]}")`); } catch (e) {} }
+async function applyIce() { document.body.dataset.ice = 'glass'; try { document.body.style.setProperty('--habsbg', `url("${await iceTexture()}")`); } catch (e) {} }
 
 /* ---------- standings + playoff picture ---------- */
 const espnV2 = (sp, p) => getJSON(`https://site.api.espn.com/apis/v2/sports/${PATH[sp]}/${p}`);
@@ -1609,7 +1597,7 @@ function playerSec(ab) {
   const c = LS.get('pl:' + ab, null); if (!c || !c.rows.length) return '';
   const sk = c.rows.filter(r => r.pos !== 'G' && r.gp > 0), gl = c.rows.filter(r => r.pos === 'G' && r.gp > 0).sort((x, y) => y.gp - x.gp);
   if (!sk.length) return '';
-  const mmss = v => `${Math.floor(v / 60)}:${String(Math.round(v % 60)).padStart(2, '0')}`;
+  const mmss = v => { const t = Math.round(v); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
   const pmTxt = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v);
   const top = k => sk.slice().sort((x, y) => y[k] - x[k] || y.p - x.p)[0];
   const tile = (lab, r, txt) => `<div data-plog="${esc(r.id)}"><small>${lab}</small><b>${esc(txt)}</b><span>${esc(r.name)}</span>${r.head ? `<img src="${esc(r.head)}" alt="" loading="lazy">` : ''}</div>`;
@@ -1712,9 +1700,9 @@ async function loadNHL() {
   } else setHeader(nhlName(t), esc((t.standingSummary || '').replace(' Division', '')), false, { rec: t.recordSummary });
   const shown = hero.id || (fresh[0] && fresh[0].id);
   const upcoming = games.filter(g => g.state !== 'post' && g.id !== shown && g.date > Date.now() - 6 * 36e5).slice(0, 8);
-  const results = games.filter(g => g.state === 'post' && g.id !== shown).slice(-8).reverse();
+  const results = games.some(g => g.state === 'post');
   S.calGames = games; S.calAb = ab;
-  $('#view').innerHTML = hero.html + habsCalendar(games, ab) + tiles('Coming up', upcoming.slice(0, 4)) + tiles('Results', results.slice(0, 4)) + (!upcoming.length && !results.length ? '<div class="empty">No games found.</div>' : '') + `<div id="plWrap">${playerSec(ab)}</div>`;
+  $('#view').innerHTML = hero.html + habsCalendar(games, ab) + tiles('Coming up', upcoming.slice(0, 4)) + (!upcoming.length && !results ? '<div class="empty">No games found.</div>' : '') + `<div id="plWrap">${playerSec(ab)}</div>`;
   loadPlayers(ab);
   miniBar(hero.g);
   if (hero.g) applyFlash($('#view .hero'), scoreFlash(hero.g));
@@ -2244,11 +2232,13 @@ function playersNHL(g, s) {
   const P = (s.boxscore && s.boxscore.players) || []; const side = S.detail.tab === 'home' ? g.home : g.away;
   const blk = P.find(p => String(p.team.id) === side.id); if (!blk) return '';
   const cats = blk.statistics || []; const sk = []; let gl = null;
-  cats.forEach(c => { const lab = c.labels || c.keys || []; if (c.name === 'goalies') gl = { lab, ath: c.athletes || [] }; else if (c.name !== 'skaters') (c.athletes || []).forEach(a => sk.push({ lab, a })); });
-  if (!sk.length) cats.filter(c => c.name === 'skaters').forEach(c => (c.athletes || []).forEach(a => sk.push({ lab: c.labels || c.keys || [], a })));
+  cats.forEach(c => { const lab = c.labels || c.keys || []; if (c.name === 'goalies') gl = { lab, ath: c.athletes || [] }; else if (c.name !== 'skaters') (c.athletes || []).forEach(a => sk.push({ lab, key: c.keys || c.names || [], a })); });
+  if (!sk.length) cats.filter(c => c.name === 'skaters').forEach(c => (c.athletes || []).forEach(a => sk.push({ lab: c.labels || c.keys || [], key: c.keys || c.names || [], a })));
   if (!sk.length && !gl) return '';
   const get = (r, k) => { const i = r.lab.indexOf(k); return i >= 0 ? r.a.stats[i] : ''; };
-  sk.forEach(r => { r.g = +get(r, 'G') || 0; r.as = +get(r, 'A') || 0; r.sog = +get(r, 'SOG') || 0; r.toi = secs(get(r, 'TOI')); });
+  // ESPN's "SOG" column is shootout goals; shots on goal are shotsTotal, labelled "S"
+  const shots = r => { const i = r.key.indexOf('shotsTotal'); return i >= 0 ? r.a.stats[i] : get(r, 'S') || get(r, 'SOG'); };
+  sk.forEach(r => { r.g = +get(r, 'G') || 0; r.as = +get(r, 'A') || 0; r.sog = +shots(r) || 0; r.toi = secs(get(r, 'TOI')); });
   sk.sort((x, y) => (y.g + y.as) - (x.g + x.as) || y.g - x.g || y.sog - x.sog || y.toi - x.toi);
   let h = `<div class="cat">Skaters</div><div class="scroll-x"><table class="tbl"><thead><tr><th></th><th>G</th><th>A</th><th>P</th><th>SOG</th><th>+/-</th><th>TOI</th></tr></thead><tbody>${sk.map(r => `<tr><td>${esc(r.a.athlete.shortName || r.a.athlete.displayName)}</td><td>${r.g}</td><td>${r.as}</td><td><b>${r.g + r.as}</b></td><td>${r.sog}</td><td>${esc(get(r, '+/-'))}</td><td>${esc(get(r, 'TOI'))}</td></tr>`).join('')}</tbody></table></div>`;
   if (gl && gl.ath.length) { const gi = k => gl.lab.indexOf(k); h += `<div class="cat">Goalies</div><div class="scroll-x"><table class="tbl"><thead><tr><th></th><th>SA</th><th>SV</th><th>GA</th><th>SV%</th><th>TOI</th></tr></thead><tbody>${gl.ath.map(a => `<tr><td>${esc(a.athlete.shortName || a.athlete.displayName)}</td>${['SA', 'SV', 'GA', 'SV%', 'TOI'].map(k => `<td>${esc(gi(k) >= 0 ? a.stats[gi(k)] : '')}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`; }
@@ -2267,11 +2257,14 @@ function gameTag(abbr, nfl) {
   const me = g.home.abbr === a ? g.home : g.away;
   return ` · <span class="${g.state === 'in' ? 'in' : ''}">${at} ${esc(opp.abbr)} ${esc(me.score)}–${esc(opp.score)} ${esc(g.state === 'in' ? qLab(g.period) + ' ' + (g.clock || '') : 'F')}</span>`;
 }
-async function sleeperPlayers(ids) {
-  let c = LS.get('sp_players', null); const day = ymd(new Date());
-  if (!c || c.d !== day || !c.t || Date.now() - c.t > 3 * 36e5 || ids.some(id => !(id in c.m))) {
+/* Sleeper's full player list is a big download: once a day, and every 3 h only when a kickoff is close (late scratches).
+   In between, injury news comes with the projections, which are loaded anyway. */
+async function sleeperPlayers(ids, nfl) {
+  let c = LS.get('sp_players', null); const now = Date.now(), day = ymd(new Date());
+  const soon = Object.values(nfl.map).some(g => g.state === 'pre' && g.date - now < 4 * 36e5);
+  if (!c || c.d !== day || !c.t || (soon && now - c.t > 3 * 36e5) || ids.some(id => !(id in c.m))) {
     const all = await getJSON('https://api.sleeper.app/v1/players/nfl', 45000); const m = {};
-    ids.forEach(id => { const p = all[id]; if (p) m[id] = [p.full_name || ((p.first_name || '') + ' ' + (p.last_name || '')).trim() || id, p.position || '', p.team || '', p.injury_status || '']; else if (/^[A-Z]{2,3}$/.test(id)) m[id] = [id + ' D/ST', 'DEF', id, '']; });
+    ids.forEach(id => { const p = all[id]; if (p) m[id] = [p.full_name || ((p.first_name || '') + ' ' + (p.last_name || '')).trim() || id, p.position || '', p.team || '', p.injury_status || '']; else m[id] = /^[A-Z]{2,3}$/.test(id) ? [id + ' D/ST', 'DEF', id, ''] : [id, '', '', '']; });
     c = { d: day, t: Date.now(), m }; LS.set('sp_players', c);
   }
   return c.m;
@@ -2283,8 +2276,10 @@ async function sleeperData(nfl) {
   const wk = (+nfl.st === 2 && nfl.week) || st.display_week || st.week;
   const mus = await SL(`league/${L}/matchups/${wk}`);
   const ids = [...new Set(rosters.flatMap(r => (r.players || []).concat(r.starters || [])).filter(x => x && x !== '0'))];
-  const P = await sleeperPlayers(ids);
+  const P = await sleeperPlayers(ids, nfl);
   const proj = await cached(`slp:${st.season}:${wk}`, 60e3, async () => { const rows = await projRows(st.season, wk); const m = {}; const rec = (lg.scoring_settings && lg.scoring_settings.rec) ?? 1; const key = rec >= 1 ? 'pts_ppr' : rec >= .5 ? 'pts_half_ppr' : 'pts_std'; rows.forEach(r => { const s = r.stats || {}; m[r.player_id] = s[key] ?? s.pts_ppr ?? 0; }); return m; }).catch(() => ({}));
+  const inj = {}; (await projRows(st.season, wk).catch(() => [])).forEach(r => { const v = r.player && r.player.injury_status; if (v) inj[r.player_id] = v; });
+  const sev = v => !v ? 0 : INJ_OUT.test(String(v).trim()) ? 2 : 1, worse = (a, b) => sev(b) >= sev(a) && b ? b : a;
   const uname = rid => { const r = rosters.find(x => x.roster_id === rid); const u = r && users.find(x => x.user_id === r.owner_id); return (u && ((u.metadata && u.metadata.team_name) || u.display_name)) || 'Team ' + rid; };
   const slots = (lg.roster_positions || []).filter(x => !['BN', 'IR', 'TAXI'].includes(x));
   const teamOf = m => {
@@ -2292,11 +2287,11 @@ async function sleeperData(nfl) {
     const rows = starters.map((id, i) => ({ id, slot: (slots[i] || '').replace('SUPER_FLEX', 'SF').replace('REC_FLEX', 'RF').replace('WRRB_FLEX', 'W/R'), st: true }));
     (m.players || []).filter(id => !starters.includes(id)).forEach(id => rows.push({ id, slot: 'BN', st: false }));
     let live = 0, act = 0;
-    rows.forEach(r => { const p = P[r.id] || [r.id, '', '', '']; r.name = p[0]; r.pos = p[1]; r.team = p[2]; r.inj = p[3]; r.pts = +(pts[r.id] || 0); r.proj = proj[r.id] != null ? +proj[r.id] : null; const g = nfl.map[nflAbbr(r.team)]; const rem = !g || nfl.byes.includes(nflAbbr(r.team)) ? 0 : remainFrac(g); r.est = r.pts + (r.proj || 0) * rem; r.left = rem > 0 && g && g.state !== 'post'; r.live = !!r.left && g.state === 'in'; if (r.st && r.id !== '0') { live += r.pts; act += r.est; } });
+    rows.forEach(r => { const p = P[r.id] || [r.id, '', '', '']; r.name = p[0]; r.pos = p[1]; r.team = p[2]; r.inj = worse(p[3], inj[r.id]); r.pts = +(pts[r.id] || 0); r.proj = proj[r.id] != null ? +proj[r.id] : null; const g = nfl.map[nflAbbr(r.team)]; const rem = !g || nfl.byes.includes(nflAbbr(r.team)) ? 0 : remainFrac(g); r.est = r.pts + (r.proj || 0) * rem; r.left = rem > 0 && g && g.state !== 'post'; r.live = !!r.left && g.state === 'in'; if (r.st && r.id !== '0') { live += r.pts; act += r.est; } });
     return { rid: m.roster_id, name: uname(m.roster_id), pts: m.points != null ? +m.points : live, est: act, rows, left: rows.filter(r => r.st && r.left).length, live: rows.filter(r => r.st && r.live).length };
   };
   const meM = mus.find(m => String(m.roster_id) === String(CFG.sleeperRoster));
-  const oppM = meM && mus.find(m => m.matchup_id === meM.matchup_id && m.roster_id !== meM.roster_id);
+  const oppM = meM && meM.matchup_id != null && mus.find(m => m.matchup_id === meM.matchup_id && m.roster_id !== meM.roster_id);
   const me = meM && teamOf(meM), opp = oppM && teamOf(oppM);
   if (me) me.rows.forEach(r => addMine(r.name, 'PFL'));
   const pairs = {}; mus.forEach(m => { if (m.matchup_id != null) (pairs[m.matchup_id] = pairs[m.matchup_id] || []).push(m); });
@@ -2342,13 +2337,6 @@ async function cbsOpponents(wk) {
   const per = periods.find(p => String(p.id) === String(wk) || String(p.period) === String(wk) || new RegExp('\\b' + wk + '\\b').test(p.label || p.name || ''));
   if (per) (per.matchups || per.games || []).forEach(pair);
   return out;
-}
-function shapeOf(v, d = 0) { if (Array.isArray(v)) return v.length ? [shapeOf(v[0], d + 1), '\u00d7' + v.length] : []; if (v && typeof v === 'object') { if (d > 5) return '{\u2026}'; const o = {}; for (const k of Object.keys(v).slice(0, 40)) o[k] = shapeOf(v[k], d + 1); return o; } return typeof v; }
-async function cbsDiagnostics() {
-  const wk = (await nflNow()).week; const out = { week: wk };
-  try { out.live = shapeOf(await cbsCall('league/scoring/live', '&period=' + wk)); } catch (e) { out.liveErr = e.message; }
-  try { out.schedules = shapeOf(await cbsCall('league/schedules')); } catch (e) { out.schedErr = e.message; }
-  return JSON.stringify(out);
 }
 const CBS_EXPIRED = 'Your CBS token has expired.', CBS_DOWN = 'CBS error 500';
 /* Token bookkeeping, to learn how long a CBS token really lasts: when it was saved, when CBS last accepted it and when it first refused it.
@@ -2559,8 +2547,7 @@ function openSettings(banner) {
   <p class="foot" id="sfCodeMsg" role="status">Fills in your teams and leagues in one go.</p>
   <section class="sec flush"><h2><span>Favourite teams</span></h2><div>
     <label class="row"><span class="k">NFL</span><select id="sfNfl"><option value="">None</option>${opt(NFL_TEAMS, CFG.favNFL)}</select></label>
-    <label class="row"><span class="k">NHL</span><select id="sfNhl">${opt(NHL_TEAMS, CFG.favNHL)}</select></label>
-    <label class="row"><span class="k">Habs look</span><select id="sfIce">${[['glass', 'Glacier glass'], ['dark', 'Night rink'], ['light', 'Fresh sheet']].map(([v, l]) => `<option value="${v}" ${(CFG.look || 'glass') === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label></div></section>
+    <label class="row"><span class="k">NHL</span><select id="sfNhl">${opt(NHL_TEAMS, CFG.favNHL)}</select></label></div></section>
   <section class="sec flush"><h2><span>Habs: your services</span></h2><div id="sfWatch"></div></section>
   <p class="foot">Tap in order of preference. Each Habs game shows only the first one carrying it; the others are listed in small print in the game details.</p>
   <section class="sec flush"><h2><span>Game alerts</span></h2><div id="sfAlerts"></div></section>
@@ -2575,13 +2562,14 @@ function openSettings(banner) {
     <label class="row"><span class="k">League page</span><input id="sfCbsUrl" type="url" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(CFG.cbsLeagueUrl)}" placeholder="https://….football.cbssports.com"></label>
     <button class="row btn" id="sfCbsPaste">Paste token from clipboard</button>
     <label class="row"><span class="k">Your team</span><select id="sfCbsTeam"><option value="${esc(CFG.cbsTeam)}">${CFG.cbsTeam ? 'Team ' + esc(CFG.cbsTeam) : 'Load teams first'}</option></select></label>
-    <button class="row btn" id="sfCbsLoad">Load teams</button>
-    <button class="row btn" id="sfCbsDiag">Copy CBS diagnostics</button></div></section>
+    <button class="row btn" id="sfCbsLoad">Load teams</button></div></section>
+  <details class="how"><summary>How to get a token</summary><div>
   <p class="foot">CBS has no public login for apps like this, so Forecheck uses the token CBS gives your own league page. On a computer, open your league\u2019s rules page in Chrome or Edge while signed in, press F12, open Console, paste the line below and press Enter. It copies the token; send it to your phone and paste it above. Tokens can expire; if CBS stops loading, repeat this.</p>
   <code class="code">${esc(CONSOLE_LINE)}</code>
   <p class="foot"><b>On iPhone</b> (one-time setup): in the Shortcuts app, create a shortcut, open its \u24D8 details and turn on <i>Show in Share Sheet</i>. Under <i>Share Sheet Types</i> keep <i>Safari web pages</i>. Add the action <i>Run JavaScript on Web Page</i> and make sure it says <i>on Shortcut Input</i> (tap the blue word to change it), replace its text with the script copied by the button below, then add <i>Copy to Clipboard</i> and <i>Show Result</i> (so you can see what it found). In iPhone Settings \u203A Apps \u203A Shortcuts \u203A Advanced, turn on <i>Allow Running Scripts</i>.<br>Each time: in Safari, open your league\u2019s rules page signed in, tap the <i>aA</i> button \u203A <i>Request Desktop Website</i>, then Share \u203A your shortcut. Come back here and tap <i>Paste token from clipboard</i>.</p>
   <section class="sec flush"><button class="row btn" id="sfCopyJs">Copy iPhone Shortcut script</button></section>
   <textarea class="code" id="sfJs" readonly rows="4" style="width:100%;font:12px/1.4 ui-monospace,Menlo,monospace;resize:none">${esc(SHORTCUT_JS)}</textarea>
+  </div></details>
   <section class="sec flush"><button class="row btn red" id="sfReset">Clear saved data</button></section>
   <p class="foot" id="sfMsg">Settings are stored only on this device.</p>`;
   renderStatus(banner);
@@ -2608,13 +2596,12 @@ function openSettings(banner) {
   setOpen();
   $('#sfCbsOpen').onclick = e => { if (!CFG.cbsLeagueUrl) { e.preventDefault(); $('#sfCbsUrl').focus(); } };
   $('#sfCbsUrl').onchange = () => { const u = leagueUrl($('#sfCbsUrl').value); if ($('#sfCbsUrl').value.trim() && !u) { toast('That doesn\u2019t look like a CBS league link'); return; } CFG.cbsLeagueUrl = u; $('#sfCbsUrl').value = u; saveCfg(); setOpen(); if (u) toast('League page saved'); };
-  $('#sfCbsDiag').onclick = async () => { if (!CFG.cbsToken) { toast('Add your CBS token first'); return; } const txt = await cbsDiagnostics(); try { await navigator.clipboard.writeText(txt); toast('Copied (field names only, no scores or token)'); } catch (e) { $('#sfMsg').textContent = txt; } };
   drawAlerts();
   let watchSel = myWatch().slice();
   const drawWatch = () => { $('#sfWatch').innerHTML = Object.entries(PROV).map(([k, P]) => { const i = watchSel.indexOf(k); return `<button class="row svc${i >= 0 ? ' on' : ''}" data-svc="${k}" aria-pressed="${i >= 0}"><span class="n">${i >= 0 ? i + 1 : ''}</span><span class="k">${esc(P.app)}<small>${esc([P.tv && P.tv !== P.app ? P.tv + ' on TV' : '', P.lang].filter(Boolean).join(' · '))}</small></span></button>`; }).join(''); };
   drawWatch();
   $('#sfWatch').onclick = e => { const b = e.target.closest('[data-svc]'); if (!b) return; const k = b.dataset.svc; watchSel = watchSel.includes(k) ? watchSel.filter(x => x !== k) : watchSel.concat(k); drawWatch(); };
-  $('#sfSave').onclick = () => { CFG.watch = watchSel.slice(); CFG.look = $('#sfIce').value; applyIce(); CFG.favNFL = $('#sfNfl').value; CFG.favNHL = $('#sfNhl').value; CFG.sleeperLeague = $('#sfSl').value.trim(); CFG.sleeperRoster = $('#sfSlTeam').value; { const t = $('#sfCbs').value.trim(); if (t) setCbsToken(t); else CFG.cbsToken = ''; } CFG.cbsTeam = $('#sfCbsTeam').value; saveCfg(); for (const k in memo) delete memo[k]; MY_NAMES.clear(); toast('Saved'); closeSheet(); };
+  $('#sfSave').onclick = () => { CFG.watch = watchSel.slice(); CFG.favNFL = $('#sfNfl').value; CFG.favNHL = $('#sfNhl').value; CFG.sleeperLeague = $('#sfSl').value.trim(); CFG.sleeperRoster = $('#sfSlTeam').value; { const t = $('#sfCbs').value.trim(); if (t) setCbsToken(t); else CFG.cbsToken = ''; } CFG.cbsTeam = $('#sfCbsTeam').value; saveCfg(); for (const k in memo) delete memo[k]; MY_NAMES.clear(); toast('Saved'); closeSheet(); };
   $('#sfReset').onclick = () => { const b = $('#sfReset'); if (b.dataset.armed) { LS.del('cfg'); LS.del('sp_players'); CFG = Object.assign({}, DEFAULTS); MY_NAMES.clear(); FX.data = {}; FX.byTeam = {}; toast('Cleared'); closeSheet(); } else { b.dataset.armed = '1'; b.textContent = 'Tap again to clear everything'; } };
 }
 
