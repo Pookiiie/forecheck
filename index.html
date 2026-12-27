@@ -228,12 +228,13 @@ button.hero:active{opacity:.85}
 .bt .bs{margin-left:auto;font:800 28px/1 var(--bc);font-variant-numeric:tabular-nums}
 .bt .bs small{font:600 12.5px var(--ui);opacity:.9;text-shadow:none}
 .bt.lose .bs{opacity:.55}
-.bt .foot-ic{width:16px;height:10px}
+.bt .foot-ic{width:14px;height:9px;margin-left:3px;vertical-align:-1px}
 .bt.wide{grid-column:1/3}
 .bt .bye{margin-left:auto;font:800 16px/1 var(--bc);letter-spacing:.14em;opacity:.92}
 .bt .stack{display:flex;flex-direction:column;line-height:1;gap:2px;min-width:0;white-space:nowrap}
 .bt .ab,.bt .bs,.bt .sog{white-space:nowrap}
 .bt .sog{font:600 11px var(--ui);opacity:.85;text-shadow:none}
+.bug:not(.lg) .s3 .ab{font-size:18px}.bt .s3{gap:1px}.bt .s3 .sog{font-size:10.5px;line-height:11px}.bug.lg .s3 .sog{font-size:11px;line-height:12px}
 /* records sit beside the team name when they fit; fitBugs() stacks them if a slab would overflow */
 .bug.inl .bt{padding:0 7px;gap:5px}
 .bug.inl .bt .stack{flex-direction:row;align-items:baseline;gap:5px}
@@ -257,6 +258,7 @@ button.hero:active{opacity:.85}
 .bt .bs{padding-left:6px}
 .bug.lg .bt .ab{font-size:23px}
 .bug.lg .bt .bs{font-size:36px}
+.bug.nfl.lg .bt img{width:36px;height:36px}.bug.nfl.lg .bt .bs{font-size:33px}
 .bug.lg .bc{min-width:78px}
 .under{display:grid;gap:6px;padding:0 2px}
 .flag{display:flex;align-items:center;gap:7px;font:600 13px var(--ui);flex-wrap:wrap}
@@ -289,7 +291,9 @@ button.hero:active{opacity:.85}
 .mr .ab{font:700 15px/1 var(--bc);letter-spacing:.02em}
 .mr .sc{margin-left:auto;font:800 17px/1 var(--bc);font-variant-numeric:tabular-nums}
 .mr .rc{margin-left:auto;font:500 10.5px var(--ui);color:var(--fg3);white-space:nowrap}
+.mr .rl{font:600 12px/1 var(--bc);letter-spacing:.01em;color:var(--fg2);white-space:nowrap}
 .mr .foot-ic{width:14px;height:9px;margin-left:2px}
+.mr:has(.rl){gap:3px}.mr .rl{margin-left:1px}.mr .rl + .foot-ic{width:12px;height:8px;margin-left:0}
 .mr.lose .ab,.mr.lose .sc{color:var(--fg3)} .mr.lose img{opacity:.5}
 .zs{display:flex;align-items:baseline;gap:6px;padding:3px 6px;border-top:1px solid var(--sep);font:700 11.5px/1.2 var(--bc);letter-spacing:.05em;text-transform:uppercase;color:var(--fg2);white-space:nowrap;overflow:hidden}
 .zs b{font-weight:700} .zs .lv{color:var(--red)} .zs .dd{margin-left:auto;color:var(--yellow)} .zs .dd.rz{color:#ff6b61}
@@ -745,9 +749,11 @@ const LS = {
   set(k, v) { try { localStorage.setItem('fc_' + k, JSON.stringify(v)); } catch (e) {} },
   del(k) { try { localStorage.removeItem('fc_' + k); } catch (e) {} }
 };
-const DEFAULTS = { watch: ['rds', 'sn'], favNFL: 'MIN', favNHL: 'MTL', sleeperLeague: '', sleeperRoster: '', cbsToken: '', cbsTeam: '', cbsTokenAt: 0, cbsLeagueUrl: '' };
+const DEFAULTS = { watch: ['rds', 'tva'], favNFL: 'MIN', favNHL: 'MTL', sleeperLeague: '', sleeperRoster: '', cbsToken: '', cbsTeam: '', cbsTokenAt: 0, cbsLeagueUrl: '' };
 let CFG = Object.assign({}, DEFAULTS, LS.get('cfg', {}));
 const saveCfg = () => LS.set('cfg', CFG);
+// Dec 26, 2026: Sportsnet is gone, the two French channels stay. Runs once per device; Settings can still change it after.
+if (Array.isArray(CFG.watch) && !CFG.watchFR) { const w = CFG.watch.filter(k => k === 'rds' || k === 'tva'); CFG.watch = w.concat(['rds', 'tva'].filter(k => !w.includes(k))); CFG.watchFR = 1; saveCfg(); }
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, 2400); }
 async function getJSON(url, timeout = 15000) {
   const c = new AbortController(); const t = setTimeout(() => c.abort(), timeout);
@@ -1010,7 +1016,7 @@ function tile(g, grouped) {
    only OT after), the field strip while a drive is on, and your players. Each tile is only as tall as it needs. */
 function tile3(g, grouped) {
   const si = g.state === 'in' ? nflSit(g) : null;
-  const row = t => { const lose = g.state === 'post' && !t.winner && (g.home.winner || g.away.winner); return `<div class="mr${lose ? ' lose' : ''}" style="--c:${teamInk(t)}">${logo(t)}<span class="ab">${esc(t.abbr)}</span>${si && si.off === t ? FOOT : ''}${g.state === 'pre' ? `<span class="rc">${esc(t.rec || '')}</span>` : `<span class="sc">${esc(t.score)}</span>`}</div>`; };
+  const row = t => { const lose = g.state === 'post' && !t.winner && (g.home.winner || g.away.winner); return `<div class="mr${lose ? ' lose' : ''}" style="--c:${teamInk(t)}">${logo(t)}<span class="ab">${esc(t.abbr)}</span>${g.state === 'in' && t.rec ? `<span class="rl">${esc(t.rec)}</span>` : ''}${si && si.off === t ? FOOT : ''}${g.state === 'pre' ? `<span class="rc">${esc(t.rec || '')}</span>` : `<span class="sc">${esc(t.score)}</span>`}</div>`; };
   let st = '';
   if (g.state === 'in') { const d = g.detail || ''; st = `<b class="lv">${esc(/half|end|intermission|delay|suspend/i.test(d) ? d.replace(/^End of /i, 'End ').replace(/ - /, ' ') : qLab(g.period) + ' ' + (g.clock || ''))}</b>${si && si.dd ? `<b class="dd${si.rz ? ' rz' : ''}">${esc(si.dd.replace(/(\d)(st|nd|rd|th) & /, '$1&'))}${si.rz ? ' RZ' : ''}</b>` : ''}`; }
   else if (g.state === 'pre') st = `${grouped ? '' : `<b>${esc(shortDay(g.date))} ${esc(fmtTime(g.date))}</b>`}${g.odds ? `<span>${esc(g.odds)}</span>` : ''}`;
@@ -1026,7 +1032,9 @@ function sec(title, right, body, cls = '') { return `<section class="sec ${cls}"
 function bug(G, { lg = false, sog = null, watch = null } = {}) {
   const pre = G.state === 'pre', live = G.state === 'in';
   const si = G.sp === 'nfl' && live ? nflSit(G) : null;
-  const slab = t => { const lose = G.state === 'post' && !t.winner && (G.home.winner || G.away.winner); return `<div class="bt${lose ? ' lose' : ''}" style="--c:${slabColor(t)}">${logo(t, true)}<span class="stack"><span class="ab">${esc(t.abbr)}</span>${sog ? `<span class="sog">SOG ${esc(sog[t === G.home ? 'h' : 'a'])}</span>` : pre && t.rec ? `<span class="sog">${esc(t.rec)}</span>` : ''}</span>${si && si.off === t ? FOOT : ''}${pre ? '' : `<span class="bs">${esc(t.score)}</span>`}</div>`; };
+  const rec = t => (pre || live) && t.rec;   // season record: before and during the game
+  const ball = t => si && si.off === t ? FOOT : '';   // sits on the record line
+  const slab = t => { const lose = G.state === 'post' && !t.winner && (G.home.winner || G.away.winner); return `<div class="bt${lose ? ' lose' : ''}" style="--c:${slabColor(t)}">${logo(t, true)}<span class="stack${rec(t) && sog ? ' s3' : ''}"><span class="ab">${esc(t.abbr)}</span>${rec(t) || ball(t) ? `<span class="sog">${esc(t.rec)}${ball(t)}</span>` : ''}${sog ? `<span class="sog">SOG ${esc(sog[t === G.home ? 'h' : 'a'])}</span>` : ''}</span>${pre ? '' : `<span class="bs">${esc(t.score)}</span>`}</div>`; };
   let c;
   if (live) { const d = G.detail || ''; c = /half|end|intermission/i.test(d) ? `<span class="c1">${esc(d.replace(/^End of /i, 'End '))}</span>` : `<span class="c1">${esc(G.sp === 'nfl' ? qLab(G.period) : pLab(G.period))}</span><span class="c2">${esc(G.clock || '')}</span>`; }
   else if (pre) c = `<span class="c1">${esc(shortDay(G.date))}</span><span class="c2">${esc(fmtTime(G.date))}</span>`;
@@ -1124,6 +1132,7 @@ async function heroHTML(sp, games, extra = {}) {
   let next = null, last = null, team = {};
   try { const sc = await teamSchedule(sp, ab); team = sc.team; next = sc.games.find(x => x.state !== 'post' && x.date > Date.now() - 6 * 36e5 && (!g || x.id !== g.id)); const done = sc.games.filter(x => x.state === 'post' && (!g || x.id !== g.id)); last = done[done.length - 1]; } catch (e) {}
   if (g) {
+    await fillRecs(sp, [g]);
     const under = [flagUnder(g), mineRow(g)];
     if (g.state === 'post' && next) under.push(`<div class="meta">Next: ${nextLine(next, ab)}</div>`);
     if (sp === 'nhl' && g.state === 'post') under.push(await habsPost(g, ab));
@@ -1424,6 +1433,7 @@ async function recMap(sp) {
   const walk = n => { ((n.standings && n.standings.entries) || []).forEach(e => { const o = (e.stats || []).find(x => x.name === 'overall' || x.type === 'total'); const ab = e.team && e.team.abbreviation; if (ab && o) m[ab] = o.summary || String(o.displayValue || '').split(',')[0]; }); (n.children || []).forEach(walk); };
   walk(conf); return m;
 }
+async function fillRecs(sp, games) { const need = games.filter(g => g.state === 'in' && (!g.home.rec || !g.away.rec)); if (!need.length) return; try { const m = await recMap(sp); need.forEach(g => [g.home, g.away].forEach(t => { if (!t.rec) t.rec = m[t.abbr] || ''; })); } catch (e) {} }
 const standings = sp => cached('stand:' + sp, 10 * 60e3, async () => { const [conf, div] = await Promise.all([espnV2(sp, 'standings'), espnV2(sp, 'standings?level=3')]); return { conf, div }; });
 const stv = (e, k) => { const s = (e.stats || []).find(x => x.name === k || x.type === k); return s ? (s.value ?? parseFloat(s.displayValue)) : null; };
 const std = (e, k) => { const s = (e.stats || []).find(x => x.name === k || x.type === k); return s ? (s.displayValue ?? String(s.value)) : ''; };
@@ -1726,6 +1736,7 @@ async function loadDetail() {
   if (!S.detail || S.detail.id !== D.id) return false;
   const comp = s.header.competitions[0];
   D.g = mkGame(D.sp, { id: D.id, date: comp.date, competitions: [comp], season: s.header.season }); D.s = s;
+  await fillRecs(D.sp, [D.g]); if (!S.detail || S.detail.id !== D.id) return false;
   $('#shTitle').textContent = `${D.g.away.abbr} @ ${D.g.home.abbr}`;
   renderDetail(); applyFlash($('#shBody .hero'), scoreFlash(D.g));
   const dot = $('#shdot'); if (dot) dot.classList.toggle('on', D.g.state === 'in');
