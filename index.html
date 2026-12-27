@@ -1722,11 +1722,8 @@ async function loadNHL() {
     const lead = `${esc(stM.rankLbl)} ${esc(stM.group)} \u00b7 <span class="${stM.cls}">${esc(stM.main)}</span>`;
     setHeader(nhlName(t), lead + (stM.extra ? ` \u00b7 ${esc(stM.extra)}` : ''), false, { rec: `${stM.me.w}-${stM.me.l}-${stM.me.otl}`, stand: 'nhl', short: lead });
   } else setHeader(nhlName(t), esc((t.standingSummary || '').replace(' Division', '')), false, { rec: t.recordSummary });
-  const shown = hero.id || (fresh[0] && fresh[0].id);
-  const upcoming = games.filter(g => g.state !== 'post' && g.id !== shown && g.date > Date.now() - 6 * 36e5).slice(0, 8);
-  const results = games.some(g => g.state === 'post');
   S.calGames = games; S.calAb = ab;
-  $('#view').innerHTML = hero.html + habsCalendar(games, ab) + tiles('Coming up', upcoming.slice(0, 4)) + (!upcoming.length && !results ? '<div class="empty">No games found.</div>' : '') + `<div id="plWrap">${playerSec(ab)}</div>`;
+  $('#view').innerHTML = hero.html + habsCalendar(games, ab) + (games.length ? '' : '<div class="empty">No games found.</div>') + `<div id="plWrap">${playerSec(ab)}</div>`;
   loadPlayers(ab);
   miniBar(hero.g);
   if (hero.g) applyFlash($('#view .hero'), scoreFlash(hero.g));
