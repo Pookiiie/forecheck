@@ -764,6 +764,43 @@ button.hero:active{opacity:.85}
 .hx .lamp{z-index:3;padding-top:calc(env(safe-area-inset-top,0px) + 46px)}.sheet .hx .lamp{padding-top:0}
 .hx .lamp span{font-size:44px}
 .under .meta b{font:700 13px/1 var(--bc);letter-spacing:.08em;text-transform:uppercase;color:var(--fg)}
+/* =====================================================================
+   TODAY: both teams on one page. The same rink and field as in each tab, one above the other (a live game
+   first, otherwise the one closest in time), then your matchups and the week ahead.
+   ===================================================================== */
+.tabs .tab{width:90px}
+body[data-home] #amb{background:radial-gradient(90% 380px at 0% 380px,rgba(44,111,156,.34),transparent),radial-gradient(90% 420px at 100% 560px,rgba(38,113,66,.36),transparent),repeating-linear-gradient(90deg,rgba(255,255,255,.012) 0 34px,transparent 34px 68px),#080d12}
+body[data-home] .app .scroll{--card:rgba(255,255,255,.07);--card2:rgba(255,255,255,.12);--well:rgba(0,0,0,.28);--sep:rgba(255,255,255,.1);--fill:rgba(255,255,255,.08);--fg2:#b0bdca;--fg3:#75869a}
+/* on this page each rink brings its own ice, so it can sit above or below the field */
+#view .home>.hero .hx.nhl .plate{background:radial-gradient(70% 120% at 0% 40%,color-mix(in srgb,var(--ca) 80%,transparent),transparent),radial-gradient(70% 120% at 100% 40%,color-mix(in srgb,var(--ch) 78%,transparent),transparent),radial-gradient(30% 60% at 36% 24%,rgba(255,255,255,.16),transparent),var(--habsbg) center top/cover no-repeat,#0b2135}
+.home{display:grid;gap:8px;margin-top:0!important}
+.home .rib{margin:-8px -10px 0}
+.home .hero~.hero .hx{padding-top:14px}
+.home .hero{margin-bottom:0}
+.home .hero+.hero,.home .rib+.hero{margin-top:-8px}
+.home .rib .rg{display:none}
+.home .rib{padding:5px 10px 5px;box-shadow:none}.home .rib.nhl{border-top-width:3px;border-bottom-width:3px}
+.home .hx.nfl.pre .lg0{width:60px;height:60px}.home .hx.nhl.pre .lg0{width:74px;height:74px}
+.home .now{position:relative;z-index:1;display:flex;gap:7px;align-items:baseline;padding:6px 12px 7px;font:500 12.5px/16px var(--ui);color:#dfe8f0;text-align:left}
+.home .hero.h .now{background:linear-gradient(180deg,rgba(226,243,255,.24),rgba(226,243,255,.12));border-top:1px solid rgba(255,255,255,.55);background-color:#17395a}
+.home .hero.f .now{background:#07120b}
+.now b{font:700 13px/16px var(--bc);letter-spacing:.06em;text-transform:uppercase;color:#fff}.now .r{margin-left:auto;font:700 12px/16px var(--bc);letter-spacing:.05em;color:#c8dcee;white-space:nowrap}
+.now .pls3.wide{padding:0;font-size:12.5px}
+/* ---------- the week ---------- */
+.home .lbl{margin-top:2px}
+.wk7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.wd{min-width:0;border-radius:6px;background:var(--well);overflow:hidden;display:flex;flex-direction:column;text-align:center;box-shadow:inset 0 0 0 1px rgba(255,255,255,.05)}
+.wd.t{box-shadow:inset 0 0 0 1.5px #9fe6ff}
+.wd .d{font:700 10.5px/15px var(--bc);letter-spacing:.07em;text-transform:uppercase;color:var(--fg3);white-space:nowrap}.wd .d b{font-weight:700;color:var(--fg2)}
+.wd.t .d,.wd.t .d b{color:#fff}
+.wd .gs{flex:1;display:flex;min-height:48px}
+.wd .g7{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:2px 0 3px;position:relative}
+.wd .g7.h{background:linear-gradient(180deg,rgba(150,205,240,.3),rgba(90,150,200,.16))}
+.wd .g7.f{background:repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 5px,transparent 5px 10px),linear-gradient(180deg,#26713f,#1b5530)}
+.wd .g7 img{width:29px;height:29px;object-fit:contain}.wd .gs .g7:not(:only-child) img{width:23px;height:23px}
+.wd .g7 small{font:700 11.5px/13px var(--bc);letter-spacing:.02em;color:#fff;white-space:nowrap}.wd .gs .g7:not(:only-child) small{font-size:10px;letter-spacing:0}
+.wd .g7 small.W{color:#6bf0a4}.wd .g7 small.L{color:#ff9d94}.wd .g7 small.O{color:#ffcb70}
+.wd .at7{position:absolute;left:3px;top:1px;font:600 9px/10px var(--ui);color:rgba(255,255,255,.6)}
 </style>
 </head>
 <body data-sport="nfl">
@@ -784,6 +821,7 @@ button.hero:active{opacity:.85}
   <main class="scroll" id="scroller"><div class="wrap" id="view" aria-live="polite"></div></main>
   <nav class="tabs" aria-label="Sections">
     <div class="tabs-in" role="tablist">
+      <button class="tab" role="tab" data-tab="home" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.500v4M16 2.500v4"/><rect x="3" y="6.500" width="18" height="12.500" rx="2"/><path d="M12 6.500V19M6.500 11v3.500M9 11v3.500M15 11v3.500M17.500 11v3.500"/></svg>Today</button>
       <button class="tab" role="tab" data-tab="nfl" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4.5 19.5c-1.6-5.2 1.2-11.4 6.4-13.6 2.9-1.2 6.1-1.3 8.6-.8.5 2.5.4 5.7-.8 8.6-2.2 5.2-8.4 8-13.6 6.4z"/><path d="M9 15l6-6M10.5 10.5l1.5 1.5M12.5 8.5L14 10M8.5 12.5L10 14"/></svg>Football</button>
       <button class="tab" role="tab" data-tab="nhl" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5 3l6.5 13.5c.4.9 1.3 1.5 2.3 1.5H20"/><path d="M14 18h6v2.5h-6.5c-1.7 0-3.2-1-4-2.5"/><ellipse cx="6.5" cy="19" rx="3.5" ry="1.6"/><path d="M3 19v1.4c0 .9 1.6 1.6 3.5 1.6s3.5-.7 3.5-1.6V19"/></svg><span id="nhlTabLbl">Habs</span></button>
     </div>
@@ -1290,8 +1328,9 @@ async function heroHTML(sp, games, extra = {}) {
 }
 
 /* ---------- state + header ---------- */
-const S = { tab: LS.get('tab', 'nfl'), nfl: { q: null, cur: null }, detail: null, sheetMode: null, fxKey: null, live: false, timer: null, busy: false, fx: { sv: 'me', cv: 'me' } };
-function setSport(sp) { document.body.dataset.sport = sp; sceneLight(sp); }
+const S = { tab: 'home', nfl: { q: null, cur: null }, detail: null, sheetMode: null, fxKey: null, live: false, timer: null, busy: false, fx: { sv: 'me', cv: 'me' } };
+// Today borrows football's card colours; body[data-home] gives it its own backdrop, also behind an open sheet
+function setSport(sp) { const b = document.body; if (S.tab === 'home') b.dataset.home = ''; else delete b.dataset.home; b.dataset.sport = sp === 'home' ? 'nfl' : sp; sceneLight(sp); }
 function setHeader(title, sub, arrows, opt = {}) {
   $('#title').textContent = title; $('#titleRec').textContent = opt.rec || ''; $('#titleRec').hidden = !opt.rec;
   const el = $('#subtitle'); el.innerHTML = sub || ''; el.hidden = !sub;
@@ -1303,9 +1342,9 @@ function setHeader(title, sub, arrows, opt = {}) {
 }
 function setTab(tab) {
   miniBar(null);
-  S.tab = tab; LS.set('tab', tab); setSport(tab);
+  S.tab = tab; try { sessionStorage.setItem('fc_tab', tab); } catch (e) {} setSport(tab);
   document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === tab)));
-  setHeader(tab === 'nfl' ? 'Football' : nhlName(), '', tab === 'nfl');
+  if (tab === 'home') setHeader('Today', '', false, { rec: dayHead() }); else setHeader(tab === 'nfl' ? 'Football' : nhlName(), '', tab === 'nfl');
   $('#view').innerHTML = '<div class="empty">Loading…</div>'; $('#scroller').scrollTop = 0; refresh(true);
 }
 function setUpdated(live) { S.live = live; $('#livedot').classList.toggle('on', !!live); $('#updtxt').textContent = fmtTime(new Date()); }
@@ -1879,11 +1918,66 @@ async function loadNHL() {
   return live;
 }
 
+/* ---------- Today: both teams on one page ---------- */
+const dayHead = () => new Date().toLocaleDateString('en-CA', { weekday: 'short', month: 'short', day: 'numeric', timeZone: TZ }).replace(/[.,]/g, '');
+// one team's game to show: this one, or the next
+async function homeGame(sp, games, sched) {
+  const ab = sp === 'nfl' ? CFG.favNFL : (CFG.favNHL || 'MTL'); if (!ab) return null;
+  const g = games.find(x => x.home.abbr === ab || x.away.abbr === ab), next = sched.find(x => x.state !== 'post' && x.date > Date.now() - 6 * 36e5 && (!g || x.id !== g.id));
+  const r = { sp, ab, g: g || next, bye: false }; if (!r.g) return null; await fillRecs(sp, [r.g]); r.watch = showWatch(r.g) ? pickWatch(r.g) : null;
+  if (sp === 'nhl' && r.g.state === 'in') { const lv = await habsLive(r.g, ab).catch(() => null); r.sog = lv && lv.sog; try { const s = await liveSum(r.g.id), p = (s.plays || []).filter(isGoal(r.g)).pop(); if (p) r.goal = { who: lastName(String(p.text || '').split(/ Goal\b/)[0]), t: String(p.team && p.team.id) === r.g.home.id ? r.g.home : r.g.away, pp: /power/i.test((p.strength || {}).text || ''), when: `${pLab(p.period.number, r.g)} ${p.clock ? p.clock.displayValue : ''}` }; } catch (e) {}
+    const w = r.g.home.wait ? r.g.home : r.g.away.wait ? r.g.away : null; if (w) r.goal = { who: 'Goal…', t: w, when: pLab(r.g.period, r.g) }; }   // scored, scorer not in yet
+  return r;
+}
+const sceneVars = g => { const [a, h] = scenePair(g); return `--ca:${a};--ch:${h}`; };
+function homeScene(r) {
+  const g = r.g, h = r.sp === 'nhl'; let now = '';
+  if (h && r.goal) now = `<span class="now"><b>Last goal</b><span>${esc(r.goal.t.abbr)} ${esc(r.goal.who)}${r.goal.pp ? ' (PP)' : ''}</span><span class="r">${esc(r.goal.when)}</span></span>`;
+  else if (!h) { const m = mineRow(g); if (m) now = `<span class="now">${m}</span>`; }
+  return `<button class="hero ${h ? 'h' : 'f'}" data-open="${r.sp}:${g.id}" style="${sceneVars(g)}">${bug(g, { watch: r.watch, sog: r.sog, bye: r.bye })}${now}</button>`;
+}
+// yesterday to five days ahead, both teams: ice tiles for hockey, turf tiles for football
+function homeWeek(nh, nf) {
+  const cells = [];
+  for (let i = -1; i <= 5; i++) {
+    const d = new Date(Date.now() + i * 864e5), k = ymd(d), on = [['nfl', nf, CFG.favNFL], ['nhl', nh, CFG.favNHL || 'MTL']].map(([sp, l, ab]) => { const g = l.find(x => ymd(x.date) === k); return g && { sp, ab, g }; }).filter(Boolean).sort((a, b) => a.g.date - b.g.date);
+    const one = ({ sp, ab, g }) => { const me = g.home.abbr === ab ? g.home : g.away, o = me === g.home ? g.away : g.home, two = on.length > 1; let t; if (g.state === 'post') { const rs = me.winner ? 'W' : /(OT|SO)/.test(g.detail || '') && sp === 'nhl' ? 'O' : o.winner ? 'L' : 'T'; t = `<small class="${rs}">${rs === 'O' ? 'L' : rs}${two ? '' : ` ${esc(me.score)}\u2013${esc(o.score)}`}</small>`; } else t = g.state === 'in' ? '<small class="L">Live</small>' : `<small>${esc(fmtTime(g.date))}</small>`; return `<button class="g7 ${sp === 'nhl' ? 'h' : 'f'}" data-open="${sp}:${g.id}" aria-label="${esc((me === g.home ? 'vs ' : 'at ') + o.name + ', ' + fmtDay(g.date))}">${me === g.home ? '' : '<span class="at7">@</span>'}<img src="${esc(o.logoDark)}" data-fb="${esc(o.logo)}" onerror="${FB}" alt="${esc(o.abbr)}">${t}</button>`; };
+    cells.push(`<div class="wd${i === 0 ? ' t' : ''}"><span class="d">${esc(d.toLocaleDateString('en-CA', { weekday: 'short', timeZone: TZ }).replace('.', ''))} <b>${+k.slice(6)}</b></span><span class="gs">${on.map(one).join('')}</span></div>`);
+  }
+  return `<div class="lbl">This week</div><div class="wk7">${cells.join('')}</div>`;
+}
+async function loadHome() {
+  const nab = CFG.favNHL || 'MTL', fab = CFG.favNFL; let err = null; const safe = p => p.catch(e => { err = err || e; return null; });
+  // as on the Habs tab: during a game its goal details are fetched together with the score, so both are from the same moment
+  const [j, sc, board, fs] = await Promise.all([safe(nflScoreboardNow()), safe(teamSchedule('nhl', nab)), nhlBoard().catch(() => null), fab ? teamSchedule('nfl', fab).catch(() => null) : null, loadHabsTV(), S.liveNhl ? liveSum(S.liveNhl).catch(() => null) : null]);
+  // one sport missing at launch: show the other. Later on, keep the page as it was until both answer again
+  if (err && ((!j && !sc) || $('#view .home'))) throw err;
+  let nfl = null;
+  if (j) {
+    S.nfl.cur = { week: j.week && j.week.number, st: j.season && j.season.type, yr: j.season && j.season.year }; nfl = nflModel(j); memo.nflnow = { t: Date.now(), v: nfl }; FX.week = nfl.week;
+    const fxP = loadFantasy(nfl).then(() => { if (!FX.ready) { FX.ready = true; if (S.tab === 'home' && !S.sheetMode) refresh(true); } }).catch(() => {}); if (FX.ready) await fxP;
+  }
+  const fg = j ? (j.events || []).map(e => mkGame('nfl', e)) : [], hg = board ? (board.events || []).map(e => mkGame('nhl', e)).filter(g => g.home.abbr === nab || g.away.abbr === nab) : [];
+  const lg = hg.find(g => g.state === 'in'); S.liveNhl = lg ? lg.id : null;
+  const live = fg.concat(hg).some(g => g.state === 'in');
+  const merge = (a, b) => a.filter(x => !b.some(y => y.id === x.id)).concat(b), hAll = merge(sc ? sc.games : [], hg).sort((a, b) => a.date - b.date), fAll = merge(fs ? fs.games : [], fg.filter(g => g.home.abbr === fab || g.away.abbr === fab));
+  const [H, F, hm, fm] = await Promise.all([homeGame('nhl', hg, sc ? sc.games : []), homeGame('nfl', fg, fs ? fs.games : []), standModel('nhl').catch(() => null), standModel('nfl').catch(() => null)]);
+  if (F && nfl && nfl.byes.includes(fab)) F.bye = true;
+  if (S.tab !== 'home' || S.sheetMode) return live;
+  // standings line: gone once that league's playoffs are on
+  const upNext = hAll.find(g => g.state !== 'post'), line = { nhl: hm && !(upNext && upNext.stype === 3) ? playoffStrip(hm, 'nhl', { final: !upNext }) : '', nfl: fm && S.nfl.cur && +S.nfl.cur.st === 2 ? playoffStrip(fm, 'nfl') : '' };
+  const near = r => r.g.state === 'in' ? 0 : Math.abs(r.g.date - Date.now()), L = [H, F].filter(Boolean).sort((a, b) => near(a) - near(b));
+  $('#view').innerHTML = `<div class="home">${L.map(r => homeScene(r) + line[r.sp]).join('')}${j ? fxCards() : ''}${hAll.length || fAll.length ? homeWeek(hAll, fAll) : '<div class="empty">No games found.</div>'}</div>`;
+  $('#titleRec').textContent = dayHead(); miniBar(null);
+  L.forEach((r, i) => applyFlash(document.querySelectorAll('#view .hero')[i], scoreFlash(r.g), r.g.id));
+  return live;
+}
+
 /* =====================================================================
    SHEETS: game detail, fantasy matchup, settings
    ===================================================================== */
 function openSheet(mode, title, back) {
-  S.sheetMode = mode; $('#shTitle').textContent = title || ''; $('#backLbl').textContent = back || 'Back';
+  S.sheetMode = mode; $('#shTitle').textContent = title || ''; $('#backLbl').textContent = mode !== 'settings' && S.tab === 'home' ? 'Today' : back || 'Back';
   $('#shRight').innerHTML = '<i class="dot" id="shdot"></i>';
   $('#sheet').classList.add('open'); $('#shBody').innerHTML = '<div class="empty">Loading…</div>'; $('#shScroll').scrollTop = 0;
 }
@@ -2716,7 +2810,6 @@ function openSettings(banner) {
   $('#shBody').innerHTML = `
   <div id="sfBanner"></div>
   <section class="sec flush"><h2><span>Status</span></h2><div id="sfStatus"></div></section>
-  <section class="sec flush"><h2><span>Main page</span></h2><a class="row btn" href="mockups.html">Preview with your own data</a></section>
   <section class="sec flush"><h2><span>Setup code</span></h2><textarea id="sfCode" placeholder="Paste your FC1… code here" autocapitalize="off" autocomplete="off" spellcheck="false" aria-label="Setup code"></textarea><button class="row btn" id="sfApply" style="border-top:1px solid var(--sep)">Apply code</button></section>
   <p class="foot" id="sfCodeMsg" role="status">Fills in your teams and leagues in one go.</p>
   <section class="sec flush"><h2><span>Favourite teams</span></h2><div>
@@ -2791,6 +2884,7 @@ async function refresh(force) {
     else if (S.sheetMode === 'sweat') live = await loadSweat();
     else if (S.sheetMode === 'plog') live = await loadPlog();
     else if (S.sheetMode === 'settings') live = S.live;
+    else if (S.tab === 'home') live = await loadHome();
     else if (S.tab === 'nhl') live = await loadNHL();
     else live = await loadNFL();
     setUpdated(live);
@@ -2896,7 +2990,8 @@ window.addEventListener('resize', () => layScene(true));
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => layScene(true));
 $('#scroller').addEventListener('scroll', () => $('.app').classList.toggle('sc', $('#scroller').scrollTop > 16), { passive: true });
 $('#nhlTabLbl').textContent = nhlName();
-setTab(S.tab === 'nhl' ? 'nhl' : 'nfl');
+// opens on Today; after an update reloads the app, it stays on the tab you were on
+setTab((() => { try { const t = sessionStorage.getItem('fc_tab'); return t === 'nfl' || t === 'nhl' ? t : 'home'; } catch (e) { return 'home'; } })());
 /* updates: look for a new version at launch and each time the app comes back; when one has arrived, reload by itself
    (never while a screen such as Settings is open, unless the app is in the background) */
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
