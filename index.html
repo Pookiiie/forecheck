@@ -2190,6 +2190,7 @@ function gameTrack(g, s, ab, o) {
     wide.push(Math.max(ppTag ? 74 : 34, wait.length ? 60 : 0, ...gs.map(p => 26 + Math.max(...lastName(goalParts(p, s).who || 'Goal').split('-').map(w => w.length)) * 6.6 + (p.strength && /power|short/i.test(p.strength.text || '') ? 17 : 0))));
     cols.push(`<div class="gp${n > cur ? ' fut' : ''}"><div class="tk">${tr}</div><div class="h">${pLab(n, g).toUpperCase()}${ppTag}</div>${list}${wait.map(c => `<div class="g wt"><u style="background:${c}"></u><span>Goal…</span></div>`).join('')}</div>`);
   }
+  if (wide.length < 4) wide.forEach((w, i) => { wide[i] = Math.max(w, 62); });   // room to spare: keep the periods close to even
   let last = '';
   const me = g.home.abbr === ab ? g.home : g.away, P = (s.boxscore && s.boxscore.players) || [];
   if (o.live) { // the Habs goalie in net: the last one to see ice time
