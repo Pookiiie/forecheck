@@ -627,6 +627,7 @@ svg text{font-family:var(--bc)}
 .gtr .g{display:flex;align-items:baseline;gap:5px;font:500 12.5px/1.3 var(--ui);min-width:0;margin-bottom:1px}
 .gtr .g span{min-width:0;overflow-wrap:break-word}
 .gtr .g u{flex:none;width:7px;height:7px;border-radius:50%;text-decoration:none;align-self:center}
+.gtr .wt,.gol.wt .w{animation:wt 1.4s ease-in-out infinite}@keyframes wt{50%{opacity:.45}}
 .gtr .g small{flex:none;font:700 10.5px var(--bc);color:var(--fg2);letter-spacing:.04em}
 .gtr .net{padding-right:0}
 .gtr .st{font-style:normal;color:var(--amber);font-size:9.5px;letter-spacing:.5px;flex:none}
@@ -1057,6 +1058,8 @@ const SEEN = LS.get('seen', {});
 function scoreFlash(g) {
   if (!g || g.state === 'pre') return null;
   const now = Date.now(), prev = SEEN[g.id], cur = { h: +g.home.score || 0, a: +g.away.score || 0, t: now };
+  // a drop is usually a slower copy of the feed: keep what was seen, unless it lasts (overturned goal), so a goal lights up once
+  if (prev && (cur.h < prev.h || cur.a < prev.a)) { prev.lo = prev.lo || now; if (now - prev.lo < 90e3) { SEEN._dirty = 1; return null; } }
   SEEN[g.id] = cur; SEEN._dirty = 1;
   if (!prev) return null;
   const dh = cur.h - prev.h, da = cur.a - prev.a; if (dh <= 0 && da <= 0) return null;
@@ -1693,12 +1696,14 @@ function plogHTML(r, j) {
 const nhlName = t => (CFG.favNHL || 'MTL') === 'MTL' ? 'Habs' : ((t && (t.shortDisplayName || t.name)) || CFG.favNHL || 'Hockey');
 async function loadNHL() {
   const ab = CFG.favNHL || 'MTL';
-  const [sc, today] = await Promise.all([teamSchedule('nhl', ab), espn('nhl', 'scoreboard').catch(() => null), loadHabsTV()]);
+  // while a game is on, its goal details are fetched together with the score, so both are from the same moment
+  const [sc, today] = await Promise.all([teamSchedule('nhl', ab), nhlBoard().catch(() => null), loadHabsTV(), S.liveNhl ? liveSum(S.liveNhl).catch(() => null) : null]);
   const fresh = today ? (today.events || []).map(e => mkGame('nhl', e)).filter(g => g.home.abbr === ab || g.away.abbr === ab) : [];
   const games = sc.games.slice();
   fresh.forEach(g => { const i = games.findIndex(x => x.id === g.id); if (i >= 0) games[i] = g; else games.push(g); });
   games.sort((x, y) => x.date - y.date);
-  const live = games.some(g => g.state === 'in'); if (live) delete memo['sched:nhl' + ab];
+  const lg = fresh.find(g => g.state === 'in'); S.liveNhl = lg ? lg.id : null;
+  const live = games.some(g => g.state === 'in');
   const hero = await heroHTML('nhl', fresh);
   if (S.tab !== 'nhl' || S.sheetMode) return live;
   const t = sc.team || {};
@@ -1732,10 +1737,12 @@ async function openGame(sp, id) { S.detail = { sp, id, tab: null }; setSport(sp)
 function renderDetail() { const D = S.detail; if (!D || !D.g) return; const keep = $('#shScroll').scrollTop; $('#shBody').innerHTML = D.sp === 'nfl' ? nflDetail(D.g, D.s) : nhlDetail(D.g, D.s); $('#shScroll').scrollTop = keep; }
 async function loadDetail() {
   const D = S.detail; if (!D) return false;
-  const s = await espn(D.sp, 'summary?event=' + D.id);
+  const nhl = D.sp === 'nhl', over = D.g && D.g.state !== 'in';
+  const [s, sb] = await Promise.all([nhl ? liveSum(D.id) : espn(D.sp, 'summary?event=' + D.id), nhl && !over ? nhlBoard().catch(() => null) : null]);
   if (!S.detail || S.detail.id !== D.id) return false;
   const comp = s.header.competitions[0];
   D.g = mkGame(D.sp, { id: D.id, date: comp.date, competitions: [comp], season: s.header.season }); D.s = s;
+  if (nhl) { const e = sb && (sb.events || []).find(x => String(x.id) === String(D.id)); syncGoals(D.g, s, e ? mkGame('nhl', e) : null); }
   await fillRecs(D.sp, [D.g]); if (!S.detail || S.detail.id !== D.id) return false;
   $('#shTitle').textContent = `${D.g.away.abbr} @ ${D.g.home.abbr}`;
   renderDetail(); applyFlash($('#shBody .hero'), scoreFlash(D.g));
@@ -2046,12 +2053,15 @@ function goalParts(p, s) {
 }
 const strengthChip = p => p.strength && p.strength.abbreviation && p.strength.abbreviation !== 'even-strength' ? `<span class="chip">${esc(p.strength.text === 'Power Play' ? 'PP' : p.strength.text === 'Shorthanded' ? 'SH' : p.strength.text)}</span>` : '';
 function nhlGoalsSec(g, s, plays, ink) {
-  const goals = plays.filter(p => p.type && p.type.text === 'Goal'); if (!goals.length) return '';
+  const goals = plays.filter(p => p.type && p.type.text === 'Goal');
+  const wait = [g.away, g.home].flatMap(t => Array((g.state === 'in' && t.wait) || 0).fill(t)); if (!goals.length && !wait.length) return '';
+  // right after a goal the assists can still be missing: say "Unassisted" only once play has moved on
+  const recent = p => g.state === 'in' && plays.indexOf(p) >= plays.length - 12;
   return sec('Goals', `${esc(g.away.abbr)} – ${esc(g.home.abbr)}`, `<div class="gols">${goals.map(p => {
     const t = String(p.team && p.team.id) === g.home.id ? g.home : g.away; const col = t === g.home ? ink.h : ink.a; const q = goalParts(p, s);
-    const who = q.who ? `<b>${esc(q.who)}</b>${q.n ? ` <i>(${esc(q.n)})</i>` : ''}` : esc(q.raw);
-    return `<div class="gol"><span class="t">${esc(pLab(p.period.number))} ${esc(p.clock && p.clock.displayValue)}</span><span class="tag" style="background:${col};color:${onInk(col)}">${esc(t.abbr)}</span><span class="w">${who}${strengthChip(p)}${q.ast.length ? `<small>${esc(q.ast.map(lastName).join(', '))}</small>` : q.who ? '<small>Unassisted</small>' : ''}</span><span class="sc">${esc(p.awayScore)}–${esc(p.homeScore)}</span></div>`;
-  }).join('')}</div>`);
+    const who = q.who ? `<b>${esc(q.who)}</b>${q.n ? ` <i>(${esc(q.n)})</i>` : ''}` : esc(q.raw || 'Goal\u2026');
+    return `<div class="gol"><span class="t">${esc(pLab(p.period.number))} ${esc(p.clock && p.clock.displayValue)}</span><span class="tag" style="background:${col};color:${onInk(col)}">${esc(t.abbr)}</span><span class="w">${who}${strengthChip(p)}${q.ast.length ? `<small>${esc(q.ast.map(lastName).join(', '))}</small>` : q.who && !recent(p) ? '<small>Unassisted</small>' : ''}</span><span class="sc">${esc(p.awayScore)}–${esc(p.homeScore)}</span></div>`;
+  }).join('')}${wait.map(t => { const col = t === g.home ? ink.h : ink.a; return `<div class="gol wt"><span class="t">${esc(pLab(g.period))}</span><span class="tag" style="background:${col};color:${onInk(col)}">${esc(t.abbr)}</span><span class="w">Goal…<small>Scorer to come</small></span><span class="sc"></span></div>`; }).join('')}</div>`);
 }
 /* live Habs game on the home screen: shots on goal, power play, last goal, last play */
 function powerPlay(g, plays, s) {
@@ -2079,14 +2089,46 @@ function powerPlay(g, plays, s) {
 }
 /* live Habs game on the home screen: a track per period (goal dots in team colours, power play in yellow, white mark = now)
    with that period's scorers underneath, and who's in net for the Habs. Shots on goal ride in the score bug. */
+const liveSum = id => cached('live:' + id, 4e3, () => espn('nhl', 'summary?event=' + id));
+const nhlBoard = () => cached('nhlboard', 4e3, () => espn('nhl', 'scoreboard'));
 async function habsLive(g, ab) {
-  let s; try { s = await cached('live:' + g.id, 12e3, () => espn('nhl', 'summary?event=' + g.id)); } catch (e) { return null; }
+  let s; try { s = await liveSum(g.id); } catch (e) { return null; }
+  syncGoals(g, s, g);
   return gameTrack(g, s, ab, { live: true });
+}
+/* ---------- score sync ----------
+   ESPN's score and its list of goals are two feeds, and either can get a goal first. Both are merged here:
+   the score is the highest either feed knows, and a goal with no details yet is counted as waiting
+   (t.wait: shown as "Goal…"), with a faster refresh until the scorer arrives. The scoreboard has the last word
+   after 90 s, so an overturned goal goes away. */
+const SYNC = {};
+const isGoal = p => p.type && p.type.text === 'Goal' && p.period && p.period.number <= 4;
+function syncGoals(g, s, sb) {
+  if (!g || g.sp !== 'nhl' || g.state !== 'in' || !s) return;
+  const now = Date.now(), M = SYNC[g.id] = SYNC[g.id] || {}, plays = s.plays || [], goals = plays.filter(isGoal);
+  const hc = (((s.header || {}).competitions || [])[0] || {}).competitors || [];
+  const run = plays.slice().reverse().find(p => p.homeScore != null && p.awayScore != null) || {};
+  let off = false;
+  ['home', 'away'].forEach(k => {
+    const t = g[k], m = M[k] = M[k] || { v: 0, t: 0, hi: 0 };
+    const listed = goals.filter(p => String(p.team && p.team.id) === t.id).length;
+    const hd = hc.find(x => x.homeAway === k);
+    const ev = Math.max(+(hd && hd.score) || 0, +run[k + 'Score'] || 0, listed), bd = sb ? +sb[k].score || 0 : null;
+    let n = bd == null ? ev : bd;
+    if (bd != null && ev > bd) { m.hi = m.hi || now; if (now - m.hi < 90e3) { n = ev; off = true; } } else m.hi = 0;
+    if (n >= m.v) { m.v = n; m.t = now; } else if (now - m.t < 45e3) { n = m.v; off = true; } else { m.v = n; m.t = now; }   // a slower copy of the feed must not take a goal back
+    t.score = String(n);
+    t.wait = plays.length && +g.period <= 4 ? Math.max(0, n - listed) : 0;
+    if (t.wait) off = true;
+  });
+  if (off) { M.since = M.since || now; if (now - M.since < 4 * 60e3) S.fast = true; if (now - M.since > 10 * 60e3) g.home.wait = g.away.wait = 0; } else M.since = 0;
 }
 /* after the final: the same track (all periods played), merged with the three stars */
 const POST_STARS = 'row'; // 'row' = stars row under the track, 'col' = stars column at the end, 'names' = stars on the scorers + goalies column
 async function habsPost(g, ab) {
   let s; try { s = await cached('sum:' + g.id, 10 * 60e3, () => espn('nhl', 'summary?event=' + g.id)); } catch (e) { return ''; }
+  const want = (+g.home.score || 0) + (+g.away.score || 0) - (/SO/.test(g.detail || '') ? 1 : 0);
+  if (Date.now() - g.date < 5 * 36e5 && ((s.plays || []).filter(isGoal).length < want || !starsOf(s, ab).stars.length)) delete memo['sum:' + g.id];
   const mode = window.POST_MODE || POST_STARS, st = starsOf(s, ab);
   return gameTrack(g, s, ab, { live: false, mode, st }).html + (mode === 'row' ? starsRow(st) : '');
 }
@@ -2128,11 +2170,13 @@ function gameTrack(g, s, ab, o) {
     if (pp && n === cur) tr += `<span class="pp" style="left:${pct(nowEl, n)};width:${pct(Math.min(pp.left, plen(n) - nowEl), n)}"></span>`;
     tr += gs.map(p => { const c = String(p.team && p.team.id) === g.home.id ? ink.h : ink.a; return `<span class="gd" style="left:${pct(el(p), n)};background:${c}"></span>`; }).join('');
     if (o.live && n === cur && !brk) tr += `<span class="nw" style="left:${pct(nowEl, n)}"></span>`;
+    const wait = o.live && n === cur ? [g.away, g.home].flatMap(t => Array(t.wait || 0).fill(t === g.home ? ink.h : ink.a)) : [];   // counted, details still to come
+    tr += wait.map(c => `<span class="gd wt" style="left:${pct(nowEl, n)};background:${c}"></span>`).join('');
     const ppTag = pp && n === cur ? ` <em>PP ${esc(pp.team.abbr)} ${Math.floor(pp.left / 60)}:${String(Math.round(pp.left % 60)).padStart(2, '0')}</em>` : '';
     const list = gs.map(p => { const c = String(p.team && p.team.id) === g.home.id ? ink.h : ink.a; const q = goalParts(p, s); const sid = p.participants && p.participants[0] && String((p.participants[0].athlete && p.participants[0].athlete.id) || p.participants[0].id);
       const pid = sid || (st.stars.find(x => q.who && x.full && lastName(x.full) === lastName(q.who)) || {}).id; const tag = p.strength && /power/i.test(p.strength.text || '') ? ' <small>PP</small>' : p.strength && /short/i.test(p.strength.text || '') ? ' <small>SH</small>' : '';
-      return `<div class="g"><u style="background:${c}"></u><span>${esc(q.who ? lastName(q.who) : (q.raw || '').split(' ').slice(0, 2).join(' '))}</span>${tag}${o.mode === 'names' && pid ? starOf(pid) : ''}</div>`; }).join('');
-    cols.push(`<div class="gp${n > cur ? ' fut' : ''}"><div class="tk">${tr}</div><div class="h">${pLab(n).toUpperCase()}${ppTag}</div>${list}</div>`);
+      return `<div class="g"><u style="background:${c}"></u><span>${esc(q.who ? lastName(q.who) : (q.raw || '').split(' ').slice(0, 2).join(' ') || 'Goal…')}</span>${tag}${o.mode === 'names' && pid ? starOf(pid) : ''}</div>`; }).join('');
+    cols.push(`<div class="gp${n > cur ? ' fut' : ''}"><div class="tk">${tr}</div><div class="h">${pLab(n).toUpperCase()}${ppTag}</div>${list}${wait.map(c => `<div class="g wt"><u style="background:${c}"></u><span>Goal…</span></div>`).join('')}</div>`);
   }
   let last = '';
   const me = g.home.abbr === ab ? g.home : g.away, P = (s.boxscore && s.boxscore.players) || [];
@@ -2579,7 +2623,7 @@ async function refresh(force) {
   clearTimeout(S.timer);
   if (document.hidden && !force) { S.timer = setTimeout(refresh, 30e3); return; }
   if (S.busy && !force) return; S.busy = true; $('#refreshBtn').classList.add('busy');
-  let live = false;
+  let live = false; S.fast = false;
   try {
     if (S.sheetMode === 'game') live = await loadDetail();
     else if (S.sheetMode === 'fx') live = await loadFxSheet();
@@ -2595,7 +2639,7 @@ async function refresh(force) {
     if (!S.sheetMode && !$('#view').querySelector('.tile,.hero,.sec')) $('#view').innerHTML = `<div class="err">${esc(msg)}</div>`; else toast(msg);
   } finally {
     S.busy = false; $('#refreshBtn').classList.remove('busy');
-    S.timer = setTimeout(refresh, live ? 15e3 : 60e3);
+    S.timer = setTimeout(refresh, live ? (S.fast ? 5e3 : 15e3) : 60e3);
   }
 }
 document.addEventListener('click', e => {
