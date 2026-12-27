@@ -2733,7 +2733,14 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preven
 applyIce();
 $('#nhlTabLbl').textContent = nhlName();
 setTab(S.tab === 'nhl' ? 'nhl' : 'nfl');
-if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+/* updates: look for a new version at launch and each time the app comes back; when one has arrived, reload by itself
+   (never while a screen such as Settings is open, unless the app is in the background) */
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  const sw = navigator.serviceWorker, had = !!sw.controller; let due = false;
+  const go = () => { if (due && (!S.sheetMode || document.hidden)) { due = false; location.reload(); } };
+  sw.register('sw.js').then(r => { document.addEventListener('visibilitychange', () => { if (document.hidden) go(); else r.update().catch(() => {}); }); }).catch(() => {});
+  sw.addEventListener('controllerchange', () => { if (!had) return; due = true; go(); setInterval(go, 3000); });
+}
 </script>
 </body>
 </html>
