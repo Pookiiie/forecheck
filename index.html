@@ -264,7 +264,7 @@ button.hero:active{opacity:.85}
 .flag{display:flex;align-items:center;gap:7px;font:600 13px var(--ui);flex-wrap:wrap}
 .flag b{background:var(--yellow);color:#111;border-radius:4px;padding:1px 6px;font:800 14px/1.2 var(--bc);letter-spacing:.05em;text-transform:uppercase}
 .flag .rzb{background:var(--red);color:#fff}
-.under .play{font-size:13px;color:var(--fg2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.under .lastp{font-size:13px;line-height:1.35;color:var(--fg2)}
 .under .meta{font-size:12.5px;color:var(--fg2)}
 
 /* chips */
@@ -625,11 +625,12 @@ svg text{font-family:var(--bc)}
 .gtr .h{font:700 10px/1.5 var(--bc);letter-spacing:.12em;color:var(--fg3);margin-bottom:2px}
 .gtr .h em{display:inline-block;white-space:nowrap;line-height:1.3;font-style:normal;color:#111;background:#ffd23f;border-radius:3px;padding:0 4px;letter-spacing:.04em;margin-left:3px}
 .gtr .g{display:flex;align-items:baseline;gap:5px;font:500 12.5px/1.3 var(--ui);min-width:0;margin-bottom:1px}
-.gtr .g span{min-width:0;overflow-wrap:break-word}
+.gtr .g span{min-width:0}
 .gtr .g u{flex:none;width:7px;height:7px;border-radius:50%;text-decoration:none;align-self:center}
 .gtr .wt,.gol.wt .w{animation:wt 1.4s ease-in-out infinite}@keyframes wt{50%{opacity:.45}}
 .gtr .g small{flex:none;font:700 10.5px var(--bc);color:var(--fg2);letter-spacing:.04em}
 .gtr .net{padding-right:0}
+.gtr.x4 .gp{padding:0 4px}.gtr.x4 .gp:first-child{padding-left:0}.gtr.x4 .g{font-size:11.5px;gap:3px}.gtr.x4 .g u{width:6px;height:6px}.gtr.x4 .g small{font-size:9.5px}.gtr.x4 .net .sv{font-size:10.5px}
 .gtr .st{font-style:normal;color:var(--amber);font-size:9.5px;letter-spacing:.5px;flex:none}
 .gtr .g.opp span{color:var(--fg2)}
 .gtr.post{margin-top:4px}
@@ -781,7 +782,10 @@ function shortDay(d) { if (isToday(d)) return 'Today'; if (isTomorrow(d)) return
 const dayWord = d => isToday(d) ? 'Today' : isTomorrow(d) ? 'Tomorrow' : fmtDay(d);
 const whenLabel = d => dayWord(d) + ' · ' + fmtTime(d);
 const qLab = n => (+n > 4 ? 'OT' : 'Q' + (n || ''));
-const pLab = n => (+n > 4 ? 'SO' : +n === 4 ? 'OT' : ['', '1st', '2nd', '3rd'][+n] || '');
+// hockey periods: after OT comes the shootout in the regular season, but 2OT, 3OT… in the playoffs
+const lastPer = g => g && +g.stype === 3 ? 12 : 4;   // the last period that has real play (and goals) in it
+const pLab = (n, g) => (+n > 4 ? (lastPer(g) > 4 ? (+n - 3) + 'OT' : 'SO') : +n === 4 ? 'OT' : ['', '1st', '2nd', '3rd'][+n] || '');
+const OTRE = /(\d?OT|SO)/;
 const secs = s => { const m = String(s || '').match(/(\d+):(\d+)/); return m ? +m[1] * 60 + +m[2] : 0; };
 
 /* colour */
@@ -986,9 +990,9 @@ const minesIn = g => (FX.byTeam[g.home.abbr] || []).concat(FX.byTeam[g.away.abbr
 
 /* ---------- tiles ---------- */
 function statusText(g) {
-  if (g.state === 'in') { const d = g.detail || ''; if (/half|end|intermission|delay|suspend/i.test(d)) return `<span class="st live">${esc(d.replace(/^End of /i, 'End ').replace(/ - /, ' '))}</span>`; return `<span class="st live">${esc(g.sp === 'nfl' ? qLab(g.period) : pLab(g.period))} ${esc(g.clock || '')}</span>`; }
+  if (g.state === 'in') { const d = g.detail || ''; if (/half|end|intermission|delay|suspend/i.test(d)) return `<span class="st live">${esc(d.replace(/^End of /i, 'End ').replace(/ - /, ' '))}</span>`; return `<span class="st live">${esc(g.sp === 'nfl' ? qLab(g.period) : pLab(g.period, g))}${pLab(g.period, g) === 'SO' && g.sp === 'nhl' ? '' : ' ' + esc(g.clock || '')}</span>`; }
   if (g.state === 'pre') return `<span class="st">${esc(shortDay(g.date))} ${esc(fmtTime(g.date))}</span>`;
-  const ot = /(OT|SO)/.exec(g.detail || ''); return `<span class="st">Final${ot ? ' ' + ot[1] : ''}</span>`;
+  const ot = OTRE.exec(g.detail || ''); return `<span class="st">Final${ot ? ' ' + ot[1] : ''}</span>`;
 }
 function tLine(g, t, si) {
   const lose = g.state === 'post' && !t.winner && (g.home.winner || g.away.winner);
@@ -1037,9 +1041,9 @@ function bug(G, { lg = false, sog = null, watch = null } = {}) {
   const ball = t => si && si.off === t ? FOOT : '';   // sits on the record line
   const slab = t => { const lose = G.state === 'post' && !t.winner && (G.home.winner || G.away.winner); return `<div class="bt${lose ? ' lose' : ''}" style="--c:${slabColor(t)}">${logo(t, true)}<span class="stack${rec(t) && sog ? ' s3' : ''}"><span class="ab">${esc(t.abbr)}</span>${rec(t) || ball(t) ? `<span class="sog">${esc(t.rec)}${ball(t)}</span>` : ''}${sog ? `<span class="sog">SOG ${esc(sog[t === G.home ? 'h' : 'a'])}</span>` : ''}</span>${pre ? '' : `<span class="bs">${esc(t.score)}</span>`}</div>`; };
   let c;
-  if (live) { const d = G.detail || ''; c = /half|end|intermission/i.test(d) ? `<span class="c1">${esc(d.replace(/^End of /i, 'End '))}</span>` : `<span class="c1">${esc(G.sp === 'nfl' ? qLab(G.period) : pLab(G.period))}</span><span class="c2">${esc(G.clock || '')}</span>`; }
+  if (live) { const d = G.detail || ''; c = /half|end|intermission/i.test(d) ? `<span class="c1">${esc(d.replace(/^End of /i, 'End '))}</span>` : `<span class="c1">${esc(G.sp === 'nfl' ? qLab(G.period) : pLab(G.period, G))}</span>${G.sp === 'nhl' && pLab(G.period, G) === 'SO' ? '' : `<span class="c2">${esc(G.clock || '')}</span>`}`; }
   else if (pre) c = `<span class="c1">${esc(shortDay(G.date))}</span><span class="c2">${esc(fmtTime(G.date))}</span>`;
-  else { const ot = /(OT|SO)/.exec(G.detail || ''); c = `<span class="c1">Final</span>${ot ? `<span class="c2">${ot[1]}</span>` : ''}`; }
+  else { const ot = OTRE.exec(G.detail || ''); c = `<span class="c1">Final</span>${ot ? `<span class="c2">${ot[1]}</span>` : ''}`; }
   // where to watch rides along on a grey bar at the foot of the clock box, with day and time on one row above it
   const w = watch && watch.main && watch.main[0];
   const inl = '';
@@ -1048,7 +1052,12 @@ function bug(G, { lg = false, sog = null, watch = null } = {}) {
 }
 function flagUnder(G) {
   const si = G.sp === 'nfl' && G.state === 'in' ? nflSit(G) : null; if (!si) return '';
-  return `${si.off ? `<div class="flag"><b>${esc(si.dd || '')}</b><span>${si.spot ? 'at ' + esc(si.spot) : ''}</span>${si.rz ? '<b class="rzb">Red zone</b>' : ''}</div>${gauge(si, G)}` : ''}${si.text ? `<div class="play">${esc(si.text)}</div>` : ''}`;
+  return `${si.off ? `<div class="flag"><b>${esc(si.dd || '')}</b><span>${si.spot ? 'at ' + esc(si.spot) : ''}</span>${si.rz ? '<b class="rzb">Red zone</b>' : ''}</div>${gauge(si, G)}` : ''}${si.text ? `<div class="lastp">${esc(tidyPlay(si.text))}</div>` : ''}`;
+}
+/* the last play in plain words: without the clock, formation and tacklers, so it fits without being cut */
+function tidyPlay(t) {
+  return String(t || '').replace(/^\s*\(\d*:\d\d\)\s*/, '').replace(/^\s*(\((?:no huddle|shotgun|punt formation|field goal formation|run formation|pass formation|aborted)[^)]*\)\s*)+/i, '')
+    .replace(/\s*[([](?:[A-Z]{1,3}\.|sack split)[^)\]]*[)\]]/g, '').replace(/,?\s*Center-[\w.'-]+?,\s*Holder-[\w.'-]+/, '.').replace(/[^.]*reported in as eligible\.\s*/gi, '').replace(/\s{2,}/g, ' ').replace(/\s+([.,])/g, '$1').trim();
 }
 
 /* ---------- goal light / touchdown flash ----------
@@ -1097,7 +1106,7 @@ function miniBar(g) {
   if (!g || g.state !== 'in' || !big) { el.classList.remove('on'); el.hidden = true; el.innerHTML = ''; return; }
   const seg = t => `<span class="ms" style="--c:${slabColor(t)}">${logo(t, true)}<b>${esc(t.abbr)}</b><em>${esc(t.score)}</em></span>`;
   const d = g.detail || '';
-  const clk = /half|end|intermission|delay/i.test(d) ? esc(d.replace(/^End of /i, 'End ')) : `${esc(g.sp === 'nfl' ? qLab(g.period) : pLab(g.period))} <span>${esc(g.clock || '')}</span>`;
+  const clk = /half|end|intermission|delay/i.test(d) ? esc(d.replace(/^End of /i, 'End ')) : `${esc(g.sp === 'nfl' ? qLab(g.period) : pLab(g.period, g))} <span>${g.sp === 'nhl' && pLab(g.period, g) === 'SO' ? '' : esc(g.clock || '')}</span>`;
   el.innerHTML = `<span class="mb ${g.sp}">${seg(g.away)}${seg(g.home)}<span class="mc">${clk}</span></span>`;
   el.hidden = false;
   miniObs = new IntersectionObserver(([e]) => el.classList.toggle('on', !e.isIntersecting && e.boundingClientRect.top < (e.rootBounds ? e.rootBounds.top : 0)), { root: $('#scroller'), threshold: 0 });
@@ -1110,7 +1119,7 @@ function miniBar(g) {
 function lastLine(g, ab, rc) {
   const me = g.home.abbr === ab ? g.home : g.away, o = me === g.home ? g.away : g.home;
   const rs = me.winner ? 'W' : o.winner && /(OT|SO)/.test(g.detail || '') && g.sp === 'nhl' ? 'O' : o.winner ? 'L' : 'T';
-  const ot = /(OT|SO)/.exec(g.detail || '');
+  const ot = OTRE.exec(g.detail || '');
   const side = t => { const lo = !t.winner && (g.home.winner || g.away.winner) ? ' class="lo"' : ''; return [`<img src="${esc(t.logo)}" alt="">`, `<span${lo}>${esc(t.abbr)}</span>`, `<em${lo}>${esc(t.score)}</em>`]; };
   const a = side(g.away), h = side(g.home);
   const day = g.date.toLocaleDateString('en-CA', { weekday: 'short', month: 'short', day: 'numeric', timeZone: TZ }).replace(/[.,]/g, '').toUpperCase();
@@ -1127,7 +1136,7 @@ async function teamSchedule(sp, abbr) {
     return { team: j.team || {}, games };
   });
 }
-const resultLine = (g, ab) => { const me = g.home.abbr === ab ? g.home : g.away, o = me === g.home ? g.away : g.home; const wl = me.winner ? 'W' : o.winner ? 'L' : 'T'; const ot = /(OT|SO)/.exec(g.detail || ''); return `${wl} ${esc(me.score)}–${esc(o.score)}${ot ? ' ' + ot[1] : ''} ${me === g.home ? 'vs' : '@'} ${esc(o.abbr)}`; };
+const resultLine = (g, ab) => { const me = g.home.abbr === ab ? g.home : g.away, o = me === g.home ? g.away : g.home; const wl = me.winner ? 'W' : o.winner ? 'L' : 'T'; const ot = OTRE.exec(g.detail || ''); return `${wl} ${esc(me.score)}–${esc(o.score)}${ot ? ' ' + ot[1] : ''} ${me === g.home ? 'vs' : '@'} ${esc(o.abbr)}`; };
 const nextLine = (g, ab) => { const o = g.home.abbr === ab ? g.away : g.home; return `${g.home.abbr === ab ? 'vs' : '@'} ${esc(o.abbr)} · ${esc(whenLabel(g.date))}`; };
 async function heroHTML(sp, games, extra = {}) {
   const ab = sp === 'nfl' ? CFG.favNFL : CFG.favNHL; if (!ab) return '';
@@ -1763,7 +1772,7 @@ async function loadFxSheet() {
 
 function lineScore(g) {
   const per = Math.max(g.home.ls.length, g.away.ls.length); if (!per) return '';
-  const lab = i => g.sp === 'nfl' ? (i < 4 ? String(i + 1) : 'OT') : (i < 3 ? String(i + 1) : i === 3 ? 'OT' : 'SO');
+  const lab = i => g.sp === 'nfl' ? (i < 4 ? String(i + 1) : 'OT') : (i < 3 ? String(i + 1) : pLab(i + 1, g));
   return `<div class="scroll-x"><table class="ls"><thead><tr><th></th>${Array.from({ length: per }, (_, i) => `<th>${lab(i)}</th>`).join('')}<th>T</th></tr></thead><tbody>${[g.away, g.home].map(t => `<tr><td>${esc(t.abbr)}</td>${Array.from({ length: per }, (_, i) => `<td>${esc((t.ls[i] && (t.ls[i].displayValue ?? t.ls[i].value)) ?? '')}</td>`).join('')}<td>${esc(t.score)}</td></tr>`).join('')}</tbody></table></div>`;
 }
 const headBlock = (g, sog) => `<div class="hero">${bug(g, { lg: true, sog })}${g.state !== 'pre' ? lineScore(g) : ''}</div>`;
@@ -2009,14 +2018,14 @@ function rinkSVG(g, plays) {
   s += `<path d="M-89 -4 A4 4 0 0 1 -89 4 Z" fill="#5a8fd0" fill-opacity=".4"/><path d="M89 -4 A4 4 0 0 0 89 4 Z" fill="#5a8fd0" fill-opacity=".4"/>`;
   s += `<rect x="-92.5" y="-3" width="3.5" height="6" fill="none" stroke="#d0142f" stroke-width=".6"/><rect x="89" y="-3" width="3.5" height="6" fill="none" stroke="#d0142f" stroke-width=".6"/>`;
   s += `<text x="-62" y="39.5" font-size="4.6" text-anchor="middle" fill="var(--fg2)" font-weight="700">${esc(g.home.abbr)} END</text><text x="62" y="39.5" font-size="4.6" text-anchor="middle" fill="var(--fg2)" font-weight="700">${esc(g.away.abbr)} END</text>`;
-  const ev = plays.filter(p => p.coordinate && p.team && /^(Shot|Missed|Goal)$/.test(p.type && p.type.text) && p.period && p.period.number <= 4);
+  const ev = plays.filter(p => p.coordinate && p.team && /^(Shot|Missed|Goal)$/.test(p.type && p.type.text) && p.period && p.period.number <= lastPer(g));
   const pts = ev.map(p => { const home = String(p.team.id) === g.home.id; let { x, y } = p.coordinate; if (home ? x < 0 : x > 0) { x = -x; y = -y; } return { x, y, home, t: p.type.text }; });
   pts.sort((a, b) => (a.t === 'Goal') - (b.t === 'Goal'));
   pts.forEach(p => { const c = p.home ? ink.h : ink.a; if (p.t === 'Goal') s += `<circle cx="${p.x}" cy="${-p.y}" r="3.3" fill="${c}" stroke="var(--fg)" stroke-width=".9"/><circle cx="${p.x}" cy="${-p.y}" r="1" fill="var(--rink)"/>`; else if (p.t === 'Shot') s += `<circle cx="${p.x}" cy="${-p.y}" r="1.7" fill="${c}" fill-opacity=".9"/>`; else s += `<circle cx="${p.x}" cy="${-p.y}" r="1.5" fill="none" stroke="${c}" stroke-width=".55" stroke-opacity=".85"/>`; });
   return s + '</svg>';
 }
 function nhlFlow(g, plays) {
-  const ink = pairInk(g); const ev = plays.filter(p => p.team && /^(Shot|Goal)$/.test(p.type && p.type.text) && p.period && p.period.number <= 4);
+  const ink = pairInk(g); const ev = plays.filter(p => p.team && /^(Shot|Goal)$/.test(p.type && p.type.text) && p.period && p.period.number <= lastPer(g));
   if (ev.length < 2) return '';
   const tmin = p => (p.period.number - 1) * 20 + secs(p.clock && p.clock.displayValue) / 60;
   const maxT = Math.max(ev.some(p => p.period.number > 3) || g.period > 3 ? 65 : 60, ...ev.map(tmin)); const W = 600, H = 150, pad = 12;
@@ -2024,7 +2033,7 @@ function nhlFlow(g, plays) {
   const maxY = Math.max(10, ...series.map(s => s.c)) * 1.1; const X = m => m / maxT * W, Y = v => H - pad - v / maxY * (H - 2 * pad);
   let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Shots on goal over time">`;
   for (let p = 20; p < maxT; p += 20) s += `<line x1="${X(p)}" x2="${X(p)}" y1="0" y2="${H}" stroke="var(--sep)" stroke-width="1.5"/>`;
-  for (let p = 0; p < Math.ceil(maxT / 20); p++) if (X(p * 20) + 30 < W) s += `<text x="${X(p * 20) + 5}" y="${H - 2}" font-size="13" fill="var(--fg2)">${p < 3 ? 'P' + (p + 1) : 'OT'}</text>`;
+  for (let p = 0; p < Math.ceil(maxT / 20); p++) if (X(p * 20) + 30 < W) s += `<text x="${X(p * 20) + 5}" y="${H - 2}" font-size="13" fill="var(--fg2)">${p < 3 ? 'P' + (p + 1) : pLab(p + 1, g)}</text>`;
   const lastT = Math.max(...series.map(x => x.arr[x.arr.length - 1][0]));
   const yA = Y(series[0].c), yH = Y(series[1].c); const close = Math.abs(yA - yH) < 16;
   series.forEach(({ t, arr, goals, c }, si) => {
@@ -2053,15 +2062,15 @@ function goalParts(p, s) {
 }
 const strengthChip = p => p.strength && p.strength.abbreviation && p.strength.abbreviation !== 'even-strength' ? `<span class="chip">${esc(p.strength.text === 'Power Play' ? 'PP' : p.strength.text === 'Shorthanded' ? 'SH' : p.strength.text)}</span>` : '';
 function nhlGoalsSec(g, s, plays, ink) {
-  const goals = plays.filter(p => p.type && p.type.text === 'Goal');
+  const goals = plays.filter(isGoal(g));
   const wait = [g.away, g.home].flatMap(t => Array((g.state === 'in' && t.wait) || 0).fill(t)); if (!goals.length && !wait.length) return '';
   // right after a goal the assists can still be missing: say "Unassisted" only once play has moved on
   const recent = p => g.state === 'in' && plays.indexOf(p) >= plays.length - 12;
   return sec('Goals', `${esc(g.away.abbr)} – ${esc(g.home.abbr)}`, `<div class="gols">${goals.map(p => {
     const t = String(p.team && p.team.id) === g.home.id ? g.home : g.away; const col = t === g.home ? ink.h : ink.a; const q = goalParts(p, s);
     const who = q.who ? `<b>${esc(q.who)}</b>${q.n ? ` <i>(${esc(q.n)})</i>` : ''}` : esc(q.raw || 'Goal\u2026');
-    return `<div class="gol"><span class="t">${esc(pLab(p.period.number))} ${esc(p.clock && p.clock.displayValue)}</span><span class="tag" style="background:${col};color:${onInk(col)}">${esc(t.abbr)}</span><span class="w">${who}${strengthChip(p)}${q.ast.length ? `<small>${esc(q.ast.map(lastName).join(', '))}</small>` : q.who && !recent(p) ? '<small>Unassisted</small>' : ''}</span><span class="sc">${esc(p.awayScore)}–${esc(p.homeScore)}</span></div>`;
-  }).join('')}${wait.map(t => { const col = t === g.home ? ink.h : ink.a; return `<div class="gol wt"><span class="t">${esc(pLab(g.period))}</span><span class="tag" style="background:${col};color:${onInk(col)}">${esc(t.abbr)}</span><span class="w">Goal…<small>Scorer to come</small></span><span class="sc"></span></div>`; }).join('')}</div>`);
+    return `<div class="gol"><span class="t">${esc(pLab(p.period.number, g))} ${esc(p.clock && p.clock.displayValue)}</span><span class="tag" style="background:${col};color:${onInk(col)}">${esc(t.abbr)}</span><span class="w">${who}${strengthChip(p)}${q.ast.length ? `<small>${esc(q.ast.map(lastName).join(', '))}</small>` : q.who && !recent(p) ? '<small>Unassisted</small>' : ''}</span><span class="sc">${esc(p.awayScore)}–${esc(p.homeScore)}</span></div>`;
+  }).join('')}${wait.map(t => { const col = t === g.home ? ink.h : ink.a; return `<div class="gol wt"><span class="t">${esc(pLab(g.period, g))}</span><span class="tag" style="background:${col};color:${onInk(col)}">${esc(t.abbr)}</span><span class="w">Goal…<small>Scorer to come</small></span><span class="sc"></span></div>`; }).join('')}</div>`);
 }
 /* live Habs game on the home screen: shots on goal, power play, last goal, last play */
 function powerPlay(g, plays, s) {
@@ -2102,10 +2111,10 @@ async function habsLive(g, ab) {
    (t.wait: shown as "Goal…"), with a faster refresh until the scorer arrives. The scoreboard has the last word
    after 90 s, so an overturned goal goes away. */
 const SYNC = {};
-const isGoal = p => p.type && p.type.text === 'Goal' && p.period && p.period.number <= 4;
+const isGoal = g => p => p.type && p.type.text === 'Goal' && p.period && p.period.number <= lastPer(g);
 function syncGoals(g, s, sb) {
   if (!g || g.sp !== 'nhl' || g.state !== 'in' || !s) return;
-  const now = Date.now(), M = SYNC[g.id] = SYNC[g.id] || {}, plays = s.plays || [], goals = plays.filter(isGoal);
+  const now = Date.now(), M = SYNC[g.id] = SYNC[g.id] || {}, plays = s.plays || [], goals = plays.filter(isGoal(g));
   const hc = (((s.header || {}).competitions || [])[0] || {}).competitors || [];
   const run = plays.slice().reverse().find(p => p.homeScore != null && p.awayScore != null) || {};
   let off = false;
@@ -2118,7 +2127,7 @@ function syncGoals(g, s, sb) {
     if (bd != null && ev > bd) { m.hi = m.hi || now; if (now - m.hi < 90e3) { n = ev; off = true; } } else m.hi = 0;
     if (n >= m.v) { m.v = n; m.t = now; } else if (now - m.t < 45e3) { n = m.v; off = true; } else { m.v = n; m.t = now; }   // a slower copy of the feed must not take a goal back
     t.score = String(n);
-    t.wait = plays.length && +g.period <= 4 ? Math.max(0, n - listed) : 0;
+    t.wait = plays.length && +g.period <= lastPer(g) ? Math.max(0, n - listed) : 0;
     if (t.wait) off = true;
   });
   if (off) { M.since = M.since || now; if (now - M.since < 4 * 60e3) S.fast = true; if (now - M.since > 10 * 60e3) g.home.wait = g.away.wait = 0; } else M.since = 0;
@@ -2128,7 +2137,7 @@ const POST_STARS = 'row'; // 'row' = stars row under the track, 'col' = stars co
 async function habsPost(g, ab) {
   let s; try { s = await cached('sum:' + g.id, 10 * 60e3, () => espn('nhl', 'summary?event=' + g.id)); } catch (e) { return ''; }
   const want = (+g.home.score || 0) + (+g.away.score || 0) - (/SO/.test(g.detail || '') ? 1 : 0);
-  if (Date.now() - g.date < 5 * 36e5 && ((s.plays || []).filter(isGoal).length < want || !starsOf(s, ab).stars.length)) delete memo['sum:' + g.id];
+  if (Date.now() - g.date < 5 * 36e5 && ((s.plays || []).filter(isGoal(g)).length < want || !starsOf(s, ab).stars.length)) delete memo['sum:' + g.id];
   const mode = window.POST_MODE || POST_STARS, st = starsOf(s, ab);
   return gameTrack(g, s, ab, { live: false, mode, st }).html + (mode === 'row' ? starsRow(st) : '');
 }
@@ -2155,15 +2164,16 @@ function gameTrack(g, s, ab, o) {
   const plen = n => n === 4 && (g.stype || 2) === 2 ? 300 : 1200;
   let up = 0, dn = 0; for (let i = 1; i < plays.length; i++) { const a = plays[i - 1], b = plays[i]; if (!a.period || !b.period || a.period.number !== b.period.number) continue; const d = secs(b.clock && b.clock.displayValue) - secs(a.clock && a.clock.displayValue); if (d > 0) up++; else if (d < 0) dn++; }
   const el = p => { const c = secs(p.clock && p.clock.displayValue), L = plen(p.period.number); return up >= dn ? c : L - c; }; // seconds into the period
-  const goals = plays.filter(p => p.type && p.type.text === 'Goal' && p.period && p.period.number <= 4);
-  const maxP = Math.max(3, ...goals.map(p => p.period.number), o.live ? 0 : plays.reduce((m, p) => Math.max(m, p.period && p.period.number <= 4 ? p.period.number : 0), 0));
-  const cur = o.live ? Math.min(4, +g.period || 1) : maxP + 1, brk = !o.live || /end|intermission/i.test(g.detail || ''), nowEl = o.live ? (brk ? plen(cur) : plen(cur) - secs(g.clock)) : 0;
+  const LP = lastPer(g), goals = plays.filter(isGoal(g));
+  const maxP = Math.max(3, ...goals.map(p => p.period.number), o.live ? 0 : plays.reduce((m, p) => Math.max(m, p.period && p.period.number <= LP ? p.period.number : 0), 0));
+  const cur = o.live ? Math.min(LP, +g.period || 1) : maxP + 1, brk = !o.live || /end|intermission/i.test(g.detail || ''), nowEl = o.live ? (brk ? plen(cur) : plen(cur) - secs(g.clock)) : 0;
   const nP = Math.max(3, o.live ? cur : 0, maxP);
   const pp = o.live ? powerPlay(g, plays, s) : null;
   const pct = (v, n) => (Math.max(0, Math.min(1, v / plen(n))) * 100).toFixed(1) + '%';
   const st = o.st || { stars: [] }, starOf = id => { const x = st.stars.find(y => y.id === id); return x ? ` <i class="st">${'★'.repeat(x.n)}</i>` : ''; };
-  const cols = [];
-  for (let n = 1; n <= nP; n++) {
+  const cols = [], wide = [];
+  // finished overtimes are scoreless by definition, so one column is enough for all of them (the latest)
+  for (const n of nP > 4 ? [1, 2, 3, nP] : Array.from({ length: nP }, (_, i) => i + 1)) {
     const gs = goals.filter(p => p.period.number === n);
     const done = n < cur ? 1 : n === cur ? nowEl / plen(n) : 0;
     let tr = `<span class="ln"></span>${done ? `<span class="dn" style="width:${(done * 100).toFixed(1)}%"></span>` : ''}`;
@@ -2176,7 +2186,9 @@ function gameTrack(g, s, ab, o) {
     const list = gs.map(p => { const c = String(p.team && p.team.id) === g.home.id ? ink.h : ink.a; const q = goalParts(p, s); const sid = p.participants && p.participants[0] && String((p.participants[0].athlete && p.participants[0].athlete.id) || p.participants[0].id);
       const pid = sid || (st.stars.find(x => q.who && x.full && lastName(x.full) === lastName(q.who)) || {}).id; const tag = p.strength && /power/i.test(p.strength.text || '') ? ' <small>PP</small>' : p.strength && /short/i.test(p.strength.text || '') ? ' <small>SH</small>' : '';
       return `<div class="g"><u style="background:${c}"></u><span>${esc(q.who ? lastName(q.who) : (q.raw || '').split(' ').slice(0, 2).join(' ') || 'Goal…')}</span>${tag}${o.mode === 'names' && pid ? starOf(pid) : ''}</div>`; }).join('');
-    cols.push(`<div class="gp${n > cur ? ' fut' : ''}"><div class="tk">${tr}</div><div class="h">${pLab(n).toUpperCase()}${ppTag}</div>${list}${wait.map(c => `<div class="g wt"><u style="background:${c}"></u><span>Goal…</span></div>`).join('')}</div>`);
+    // each column is as wide as its longest name needs, so a fourth (OT) column doesn't cut names
+    wide.push(Math.max(ppTag ? 74 : 34, wait.length ? 60 : 0, ...gs.map(p => 26 + Math.max(...lastName(goalParts(p, s).who || 'Goal').split('-').map(w => w.length)) * 6.6 + (p.strength && /power|short/i.test(p.strength.text || '') ? 17 : 0))));
+    cols.push(`<div class="gp${n > cur ? ' fut' : ''}"><div class="tk">${tr}</div><div class="h">${pLab(n, g).toUpperCase()}${ppTag}</div>${list}${wait.map(c => `<div class="g wt"><u style="background:${c}"></u><span>Goal…</span></div>`).join('')}</div>`);
   }
   let last = '';
   const me = g.home.abbr === ab ? g.home : g.away, P = (s.boxscore && s.boxscore.players) || [];
@@ -2190,7 +2202,7 @@ function gameTrack(g, s, ab, o) {
     const gl = st.goalies.slice().sort((x, y) => (x.team === ab ? -1 : 1));
     last = `<div class="gp net"><div class="tk"></div><div class="h">GOALIES</div>${gl.map(x => `<div class="g${x.team !== ab ? ' opp' : ''}"><span>${esc(x.name.replace(/^\w\. /, ''))}</span>${starOf(x.id)}</div><div class="sv">${esc(x.sv)}/${esc(x.sa)} SV</div>`).join('')}</div>`;
   }
-  return { sog, html: `<div class="gtr${o.live ? '' : ' post'}" style="grid-template-columns:repeat(${nP},minmax(0,1fr))${last ? ' auto' : ''}">${cols.join('')}${last}</div>` };
+  return { sog, html: `<div class="gtr${o.live ? '' : ' post'}${wide.length > 3 ? ' x4' : ''}" style="grid-template-columns:${wide.map(w => `minmax(0,${Math.round(w)}fr)`).join(' ')}${last ? ' auto' : ''}">${cols.join('')}${last}</div>` };
 }
 /* goalie lines right under the score: saves/shots, SV%, goals against (and time on ice if a team used two) */
 function nhlGoalies(g, s, ink) {
@@ -2278,7 +2290,7 @@ function nhlDetail(g, s) {
   h += playersNHL(g, s);
   if (g.state === 'in') {
     const keep = plays.filter(p => p.type && !/^(Stoppage|Face Off|Period Start|Period End)$/.test(p.type.text)).slice(-12).reverse();
-    if (keep.length) h += sec('Recent plays', '', `<div>${keep.map(p => `<div class="play"><span class="t">${esc(pLab(p.period.number))} ${esc(p.clock && p.clock.displayValue)}</span><div>${p.type.text === 'Goal' ? '<b>' : ''}${esc(p.text)}${p.type.text === 'Goal' ? '</b>' : ''}</div></div>`).join('')}</div>`);
+    if (keep.length) h += sec('Recent plays', '', `<div>${keep.map(p => `<div class="play"><span class="t">${esc(pLab(p.period.number, g))} ${esc(p.clock && p.clock.displayValue)}</span><div>${p.type.text === 'Goal' ? '<b>' : ''}${esc(p.text)}${p.type.text === 'Goal' ? '</b>' : ''}</div></div>`).join('')}</div>`);
   }
   return h;
 }
@@ -2557,6 +2569,7 @@ function openSettings(banner) {
   $('#shBody').innerHTML = `
   <div id="sfBanner"></div>
   <section class="sec flush"><h2><span>Status</span></h2><div id="sfStatus"></div></section>
+  <section class="sec flush"><h2><span>New look</span></h2><a class="row btn" href="mockups.html">Preview with your own data</a></section>
   <section class="sec flush"><h2><span>Setup code</span></h2><textarea id="sfCode" placeholder="Paste your FC1… code here" autocapitalize="off" autocomplete="off" spellcheck="false" aria-label="Setup code"></textarea><button class="row btn" id="sfApply" style="border-top:1px solid var(--sep)">Apply code</button></section>
   <p class="foot" id="sfCodeMsg" role="status">Fills in your teams and leagues in one go.</p>
   <section class="sec flush"><h2><span>Favourite teams</span></h2><div>
