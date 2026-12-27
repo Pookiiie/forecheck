@@ -906,7 +906,7 @@ const FOOT = '<svg class="foot-ic" viewBox="0 0 16 10" aria-label="has the ball"
 const PROV = {
   rds: { name: 'RDS', bug: 'RDS', app: 'RDS app', short: 'RDS', tv: 'RDS', lang: 'FR' },
   sn: { name: 'Sportsnet', bug: 'Sportsnet+', app: 'Sportsnet+', short: 'SN+', tv: 'Sportsnet', lang: 'EN' },
-  tva: { name: 'TVA Sports', bug: 'TVA Direct', app: 'TVA Sports Direct', short: 'TVA', tv: 'TVA Sports', lang: 'FR' },
+  tva: { name: 'TVA', bug: 'TVA', app: 'TVA', short: 'TVA', tv: '', lang: 'FR' },
   tsn: { name: 'TSN', bug: 'TSN', app: 'TSN app', short: 'TSN', tv: 'TSN2', lang: 'EN' },
   prime: { name: 'Prime Video', bug: 'Prime', app: 'Prime Video', short: 'Prime', tv: '', lang: 'EN/FR' }
 };
@@ -932,7 +932,7 @@ function watchHabs(g) {
   else if (wd === 'Sat') { out = [PV('sn'), PV('tva')]; note = 'Saturday Habs games are usually national. If not, TSN2 and RDS.'; }
   else if (wd === 'Wed') { out = [PV('prime', 'if national'), PV('rds'), PV('tsn')]; note = 'National Wednesday games are exclusive to Prime Video. Otherwise TSN2 and RDS.'; }
   else if (wd === 'Mon') { out = [PV('sn', 'if Monday Night Hockey'), PV('rds'), PV('tsn')]; note = 'Six Habs Monday games stream only on Sportsnet+. The rest are on TSN2 and RDS.'; }
-  else { out = [PV('rds'), PV('tsn')]; note = 'Regional game. A few are national instead (Sportsnet / TVA Sports).'; }
+  else { out = [PV('rds'), PV('tsn')]; note = 'Regional game. A few are national instead (Sportsnet / TVA).'; }
   return { items: out, note, link: 'https://www.nhl.com/canadiens/schedule', linkText: 'Habs broadcast schedule' };
 }
 /* your services, in order of preference: the first one carrying the game is shown; the rest become small print */
