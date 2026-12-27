@@ -79,6 +79,7 @@ body[data-look][data-sport="nhl"] #view .hero .under{gap:0;padding:0;background:
 body[data-look][data-sport="nhl"] #view .hero .under>:not(.gtr){padding:8px 12px}
 body[data-look][data-sport="nhl"] #view .hero .under .recap{padding:7px 5px 8px;border-top:1px solid rgba(255,255,255,.2)}
 body[data-look][data-sport="nhl"] #view .hero .under .lastg{border-top:0}
+body[data-look][data-sport="nhl"] #view .hero .under .meta{display:none}   /* the next game is in the calendar right below */
 body[data-look] #view .gtr{margin:0;padding:0 0 0 4px}
 body[data-look] #view .gtr .gp{padding:9px 6px 7px 8px;border-left:2px solid;border-image:linear-gradient(90deg,rgba(255,255,255,.85),rgba(120,142,162,.8)) 1}
 body[data-look] #view .gtr .gp:first-child{border:0}
@@ -109,12 +110,16 @@ body[data-look] .hero .pls3.wide{padding:0}
 .rib .tc b{font:700 14px/15px var(--bc);font-variant-numeric:tabular-nums;margin-top:2px;color:#e8edf2}
 .rib.nfl .tc b{font-size:12px;letter-spacing:.01em}
 .rib .tc s{text-decoration:none;font:600 9.5px/10px var(--bc);letter-spacing:.03em;color:#8794a3;height:10px;white-space:nowrap}
+.rib.nhl{padding:6px 10px 6px;border-top-width:3px;border-bottom-width:3px}
+.rib.nhl .rg{margin-top:4px}.rib.nhl .gl{font-size:9px;line-height:10px}
+.rib.nhl .tc{flex-direction:row;justify-content:center;gap:4px;padding:3px 0;margin-top:1px}
+.rib.nhl .tc img{width:19px;height:19px}.rib.nhl .tc b{margin:0;font-size:15px;line-height:19px}.rib.nhl .tc s{display:none}
 .rib .gx.cut .tc img{opacity:.72}.rib .gx.cut .tc b{color:#aab6c3}
 .rib .tc.me{background:color-mix(in srgb,var(--mc) 62%,#0b0f14);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--mc) 50%,#fff)}.rib .tc.me b{color:#fff}.rib .tc.me s{color:#fff}.rib .tc.me img{opacity:1!important}
 .boards{display:block;width:calc(100% + 20px);margin:-8px -10px 2px;height:14px;background:linear-gradient(180deg,#cf1f38 0 4px,#f4f8fb 4px 5px,#dfe7ee 5px 10px,#ffcd2e 10px 14px)}
 /* the month always ends above the tab bar */
-body[data-look][data-cal="1"] .cal-k,body[data-look][data-cal="2"] .cal-k,body[data-look][data-cal="3"] .cal-k{display:none}
-body[data-look][data-cal="2"] .cd{height:34px}body[data-look][data-cal="3"] .cd{height:30px}
+body[data-look]:is([data-cal="1"],[data-cal="2"],[data-cal="3"],[data-cal="4"]) .cal-k{display:none}
+body[data-look][data-cal="2"] .cd{height:34px}body[data-look][data-cal="3"] .cd{height:30px}body[data-look][data-cal="4"] .cd{height:26px}body[data-look][data-cal="4"] .cd img{width:23px;height:23px}body[data-look]:is([data-cal="3"],[data-cal="4"]) .cal{padding-top:3px;padding-bottom:4px}
 body[data-look][data-cal="2"] .cd img{width:29px;height:29px}body[data-look][data-cal="3"] .cd img{width:26px;height:26px}
 /* mockup switches: not part of the design */
 .mk{position:absolute;z-index:7;bottom:max(14px,calc(env(safe-area-inset-bottom,0px) - 6px));min-width:58px;height:38px;padding:0 8px;border-radius:19px;border:1px dashed rgba(255,255,255,.45);background:rgba(0,0,0,.6);color:#fff;font:600 11px/13px -apple-system,system-ui,sans-serif;text-align:center;display:grid;place-content:center}
@@ -254,7 +259,7 @@ body[data-look][data-cal="2"] .cd img{width:29px;height:29px}body[data-look][dat
   const fit = () => {
     const cal = document.querySelector('#view .cal'), tabs = document.querySelector('.tabs-in'); if (!on() || !cal || !tabs) return;
     const limit = tabs.getBoundingClientRect().top - 6, base = document.querySelector('#scroller').scrollTop;
-    for (let n = 0; n <= 3; n++) { document.body.dataset.cal = n; if (cal.getBoundingClientRect().bottom + base <= limit) break; }
+    for (let n = 0; n <= 4; n++) { document.body.dataset.cal = n; if (cal.getBoundingClientRect().bottom + base <= limit) break; }
   };
   const after = () => { plates(document); fit(); };
   ['#view', '#shBody'].forEach(q => new MutationObserver(after).observe(document.querySelector(q), { childList: true })); addEventListener('resize', () => { document.querySelectorAll('.plate[data-f]').forEach(e => { e.textContent = ''; }); after(); });
