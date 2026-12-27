@@ -92,6 +92,45 @@ body[data-look="a"] .big .lg0{width:88px;height:88px}
 body[data-look="a"] .big.pre .lg0{width:112px;height:112px;margin-bottom:8px}
 body[data-look="a"] .big .ctr{display:flex;flex-direction:column;align-items:center;padding-top:88px}
 body[data-look="a"] .big.pre .ctr{padding-top:24px}
+/* Habs A: logo and score side by side, so the whole month fits under the hero */
+body[data-look="a"] .big.nhl{padding-bottom:8px}
+body[data-look="a"] .big.nhl .sd{display:grid;grid-template-columns:72px 1fr;column-gap:4px;align-items:center;justify-items:center;padding:0 0 0 8px}
+body[data-look="a"] .big.nhl .sd.h{grid-template-columns:1fr 72px;padding:0 8px 0 0}
+body[data-look="a"] .big.nhl .lg0,body[data-look="a"] .big.nhl.pre .lg0{width:80px;height:80px;margin:8px -4px}
+body[data-look="a"] .big.nhl .sd.h .lg0{grid-column:2;grid-row:1}body[data-look="a"] .big.nhl .sd.h .bs{grid-column:1;grid-row:1}
+body[data-look="a"] .big.nhl .bs{font-size:96px;line-height:96px}
+body[data-look="a"] .big.nhl.d2 .bs{font-size:64px!important}
+body[data-look="a"] .big.nhl .ln,body[data-look="a"] .big.nhl .sh{grid-column:1/3}
+body[data-look="a"] .big.nhl .ctr,body[data-look="a"] .big.nhl.pre .ctr{padding-top:0}
+body[data-look="a"] .big.nhl.pre .sd,body[data-look="a"] .big.nhl.pre .sd.h{grid-template-columns:1fr;padding:0}
+body[data-look="a"] .big.nhl.pre .lg0{width:96px;height:96px;margin:0;grid-column:1!important}body[data-look="a"] .big.nhl.pre .ln{grid-column:1}
+body[data-look="a"] .big.nhl.post .box{margin-top:32px}
+/* Football A: logo and score side by side on the field, the drive right under them, no idle turf */
+body[data-look="a"] .big.nfl{padding-bottom:4px;align-items:center;grid-template-columns:minmax(0,1fr) 88px minmax(0,1fr)}
+body[data-look="a"] .big.nfl .box{min-width:80px}body[data-look="a"] .big.nfl .c2{font-size:28px;line-height:32px}
+body[data-look="a"] .big.nfl .sd{display:grid;grid-template-columns:60px 1fr;column-gap:4px;align-items:center;justify-items:center;padding:0 0 0 8px}
+body[data-look="a"] .big.nfl .sd.h{grid-template-columns:1fr 60px;padding:0 8px 0 0}
+body[data-look="a"] .big.nfl .lg0,body[data-look="a"] .big.nfl.pre .lg0{width:64px;height:64px;margin:0 -2px}
+body[data-look="a"] .big.nfl .sd.h .lg0{grid-column:2;grid-row:1}body[data-look="a"] .big.nfl .sd.h .bs{grid-column:1;grid-row:1}
+body[data-look="a"] .big.nfl .bs,body[data-look="a"] .big.nfl.d2 .bs{font-size:76px!important;line-height:72px}
+body[data-look="a"] .big.nfl .ln{grid-column:1/3}
+body[data-look="a"] .big.nfl .ctr,body[data-look="a"] .big.nfl.pre .ctr{padding-top:0}
+body[data-look="a"] .big.nfl.pre .sd,body[data-look="a"] .big.nfl.pre .sd.h{grid-template-columns:1fr;padding:0}
+body[data-look="a"] .big.nfl.pre .lg0{width:88px;height:88px;margin:0;grid-column:1!important}body[data-look="a"] .big.nfl.pre .ln{grid-column:1}
+body[data-look="a"] .big.nfl:not(.drive){padding-bottom:16px}
+body[data-look="a"][data-sport="nfl"] #view{gap:8px}
+body[data-look="a"][data-sport="nfl"] #view .lbl{margin:8px 0 0;align-items:center}
+body[data-look="a"][data-sport="nfl"] #view .hero .under{gap:4px}
+body[data-look="a"] .under .play{margin-top:4px;-webkit-line-clamp:1}
+body[data-look="a"][data-sport="nfl"] .cf{padding:8px 16px!important}
+body[data-look="a"] .mr{height:28px}body[data-look="a"] .t3{padding:4px 0 2px}
+body[data-look="a"] .t3 .pls3{padding:2px 8px 4px}body[data-look="a"] .zg{padding:4px 8px 2px}
+/* the month takes the roomiest version that still ends above the tab bar */
+body[data-look][data-cal="1"] .cal-k,body[data-look][data-cal="2"] .cal-k,body[data-look][data-cal="3"] .cal-k{display:none}
+body[data-look][data-cal="2"] .cal,body[data-look][data-cal="3"] .cal{padding:12px 16px}
+body[data-look][data-cal="2"] .cd{height:36px}body[data-look][data-cal="2"] .cal-g{row-gap:4px}
+body[data-look][data-cal="3"] .cd{height:32px}body[data-look][data-cal="3"] .cal-g{row-gap:4px}body[data-look][data-cal="3"] .cal-h{margin-bottom:0}body[data-look][data-cal="3"] .cal-dw span{padding-bottom:4px}
+body[data-look][data-cal="3"] .cd img{width:24px;height:24px;margin:6px 12px 0 0}
 /* B: huge logos run off both edges */
 body[data-look="b"] .big{display:grid;grid-template-columns:1fr 1fr;column-gap:24px;justify-items:center;min-height:312px;align-content:start}
 body[data-look="b"] .sheet .big{min-height:256px}
@@ -118,13 +157,13 @@ body[data-look="b"] .big.pre .c2{font-size:40px;line-height:40px}
 /* under the hero: goals panel (hockey), field strip (football) */
 body[data-look] #view .hero .under{display:grid;gap:8px;margin:0 16px;padding:0}
 /* hockey: the pane between you and the ice, steel posts between the periods, and the boards */
-body[data-look][data-sport="nhl"] #view .hero .under{position:relative;z-index:1;margin:0;padding:0 0 24px;gap:0;background:linear-gradient(180deg,rgba(236,248,255,.26),rgba(236,248,255,.1));border-top:2px solid rgba(255,255,255,.62);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-body[data-look][data-sport="nhl"] #view .hero .under::after{content:"";position:absolute;left:0;right:0;bottom:0;height:24px;background:linear-gradient(180deg,#cf1f38 0 4px,#8d1023 4px 5px,#f4f8fb 5px 9px,#e3eaf0 9px 19px,#ffd02e 19px 24px);box-shadow:0 12px 20px rgba(0,8,20,.5)}
+body[data-look][data-sport="nhl"] #view .hero .under{position:relative;z-index:1;margin:0;padding:0 0 16px;gap:0;background:linear-gradient(180deg,rgba(236,248,255,.26),rgba(236,248,255,.1));border-top:2px solid rgba(255,255,255,.62);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+body[data-look][data-sport="nhl"] #view .hero .under::after{content:"";position:absolute;left:0;right:0;bottom:0;height:16px;background:linear-gradient(180deg,#cf1f38 0 3px,#f4f8fb 3px 6px,#e3eaf0 6px 13px,#ffd02e 13px 16px);box-shadow:0 12px 20px rgba(0,8,20,.5)}
 body[data-look][data-sport="nhl"] #view .hero .under>:not(.gtr){padding:16px}
-body[data-look][data-sport="nhl"] #view .hero .under .recap{padding-top:0}
+body[data-look][data-sport="nhl"] #view .hero .under .recap{padding:0 8px 12px}body[data-look][data-sport="nhl"] #view .hero .under .meta{padding:8px 16px 0;color:#e6f0f8}
 body[data-look] #view .gtr{padding:0 4px 0 8px}
 body[data-look] #view .gtr .g{white-space:nowrap;gap:4px;letter-spacing:-.01em}
-body[data-look] #view .gtr .gp{padding:16px 6px 16px 8px;border-left:3px solid;border-image:linear-gradient(90deg,#f1f7fb,#93a5b5 60%,#5d6e7d) 1}
+body[data-look] #view .gtr .gp{padding:12px 6px 12px 8px;border-left:3px solid;border-image:linear-gradient(90deg,#f1f7fb,#93a5b5 60%,#5d6e7d) 1}
 body[data-look] #view .gtr .gp:first-child{border:0}
 body[data-look] .gtr{margin:0}body[data-look] .gtr .h{font-size:12px;line-height:16px;color:#dbe8f5;margin-bottom:4px}
 body[data-look] .gtr .g{font-size:14px;line-height:16px;font-weight:600;margin-bottom:0}body[data-look] .gtr .g u{width:8px;height:8px}
@@ -257,6 +296,12 @@ body[data-look] .tab[aria-selected="true"]{background:rgba(255,255,255,.22);font
   const again = () => { for (const k in memo) if (!/^(sched|stand|habsTV)/.test(k)) delete memo[k]; S.liveNhl = null; show(); setTab(S.tab); };
   b1.onclick = () => { LOOK = { a: 'b', b: 'now', now: 'a' }[LOOK]; sset('mkLook', LOOK); again(); };
   b2.onclick = () => { SAMPLE = !SAMPLE; sset('mkData', SAMPLE ? '1' : ''); again(); };
+  const fit = () => {
+    const cal = document.querySelector('#view .cal'), tabs = document.querySelector('.tabs-in'); if (!on() || !cal || !tabs) return;
+    const limit = tabs.getBoundingClientRect().top - 8, base = document.querySelector('#scroller').scrollTop;
+    for (let n = 0; n <= 3; n++) { document.body.dataset.cal = n; if (cal.getBoundingClientRect().bottom + base <= limit) break; }
+  };
+  new MutationObserver(fit).observe(document.querySelector('#view'), { childList: true }); addEventListener('resize', fit);
   const sc = document.querySelector('#scroller'); sc.addEventListener('scroll', () => app.classList.toggle('sc', sc.scrollTop > 24), { passive: true });
   again();
 })();
