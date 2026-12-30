@@ -867,6 +867,12 @@ let CFG = Object.assign({}, DEFAULTS, LS.get('cfg', {}));
 const saveCfg = () => LS.set('cfg', CFG);
 // Dec 26, 2026: Sportsnet is gone, the two French channels stay. Runs once per device; Settings can still change it after.
 if (Array.isArray(CFG.watch) && !CFG.watchFR) { const w = CFG.watch.filter(k => k === 'rds' || k === 'tva'); CFG.watch = w.concat(['rds', 'tva'].filter(k => !w.includes(k))); CFG.watchFR = 1; saveCfg(); }
+// A season that is over hides BELL everywhere (cards, tiles, player lists) and stops asking CBS. CFG.cbsOff holds that NFL season's
+// year, so the league comes back by itself the next one (July on). Settings can change it any time.
+const nflSeason = (d = new Date()) => d.getMonth() >= 6 ? d.getFullYear() : d.getFullYear() - 1;
+const bellOff = () => +CFG.cbsOff === nflSeason();
+// Dec 30, 2026: out of the BELL playoffs. Runs once per device.
+if (!CFG.bellOut26) { CFG.cbsOff = 2026; CFG.bellOut26 = 1; saveCfg(); }
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, 2400); }
 async function getJSON(url, timeout = 15000) {
   const c = new AbortController(); const t = setTimeout(() => c.abort(), timeout);
@@ -1373,7 +1379,7 @@ async function loadFantasy(nfl) {
   if (fantasyOver(nfl)) { FX.over = true; FX.data = out; MY_NAMES.clear(); buildByTeam(); return out; }
   FX.over = false;
   if (CFG.sleeperLeague) jobs.push(sleeperData(nfl).then(m => out.sv = m).catch(e => out.svErr = e.message));
-  if (CFG.cbsToken) jobs.push(cbsData(nfl).then(m => out.cv = m).catch(e => out.cvErr = e.message));
+  if (CFG.cbsToken && !bellOff()) jobs.push(cbsData(nfl).then(m => out.cv = m).catch(e => out.cvErr = e.message));
   await Promise.all(jobs);
   // last week of the season: a league with no matchup left has finished
   if (+nfl.st === 2 && +nfl.week >= 18) ['sv', 'cv'].forEach(k => { if (out[k] && out[k].me && !out[k].opp) delete out[k]; });
@@ -1520,7 +1526,7 @@ function fxCards() {
     else if (d[k + 'Err']) msg(k, def, 'data-settings', esc(d[k + 'Err']), 'Tap to fix in Settings', 'red');
     else if (m) msg(k, tag, `data-fxopen="${k}"`, 'Pick your team in Settings', '', 'fg');
   });
-  if (!CFG.cbsToken && CFG.cbsTeam) msg('cv', 'BELL', 'data-settings', 'Add your CBS token in Settings to see this matchup', '', 'fg');
+  if (!CFG.cbsToken && CFG.cbsTeam && !bellOff()) msg('cv', 'BELL', 'data-settings', 'Add your CBS token in Settings to see this matchup', '', 'fg');
   if (!rows.length) return CFG.sleeperLeague || CFG.cbsToken || CFG.cbsTeam ? '' : `<div class="lbl">Your matchups</div><button class="fxc solo" data-settings><div class="fxh"><span>Fantasy</span></div><div class="fxm" style="white-space:normal">Paste your setup code in Settings to see your matchups here</div></button>`;
   return `<div class="lbl">Your matchups${[d.sv, d.cv].some(m => m && m.me) ? '<button class="lnk" data-sweat>All my players ›</button>' : ''}</div><div class="cfb">${rows.join('')}</div>`;
 }
@@ -2789,8 +2795,8 @@ async function renderStatus(banner) {
   const row = (k, cls, v) => `<div class="row"><span class="k">${esc(k)}</span><span class="v ${cls}">${v}</span></div>`;
   let sl = CFG.sleeperLeague ? 'Checking…' : 'Not set up', slc = '';
   const life = LS.get('cbsLife', null), hl = LS.get('cbsHealth', {});
-  const cb = CFG.cbsToken ? (CFG.cbsTeam ? (hl.dead ? 'Token refused' : '✓ Token saved') + (CFG.cbsTokenAt ? ' ' + agoTxt(Date.now() - CFG.cbsTokenAt) + ' ago' : '') + (life ? ` · last one lasted ${life.max - life.min < 36e5 ? agoTxt(life.max) : agoTxt(life.min) + '–' + agoTxt(life.max)}` : '') : 'Pick your team') : CFG.cbsTeam ? 'Needs your token' : 'Not set up';
-  const paint = () => { $('#sfBanner').innerHTML = banner ? `<div class="banner">${banner}</div>` : ''; box.innerHTML = row('Favourites', 'ok', '✓ ' + esc([CFG.favNFL, CFG.favNHL].filter(Boolean).join(' · ') || 'None')) + row('Sleeper', slc, sl) + row('CBS', CFG.cbsToken && !hl.dead ? 'ok' : '', esc(cb)); };
+  const cb = bellOff() ? 'Season over · hidden' : CFG.cbsToken ? (CFG.cbsTeam ? (hl.dead ? 'Token refused' : '✓ Token saved') + (CFG.cbsTokenAt ? ' ' + agoTxt(Date.now() - CFG.cbsTokenAt) + ' ago' : '') + (life ? ` · last one lasted ${life.max - life.min < 36e5 ? agoTxt(life.max) : agoTxt(life.min) + '–' + agoTxt(life.max)}` : '') : 'Pick your team') : CFG.cbsTeam ? 'Needs your token' : 'Not set up';
+  const paint = () => { $('#sfBanner').innerHTML = banner ? `<div class="banner">${banner}</div>` : ''; box.innerHTML = row('Favourites', 'ok', '✓ ' + esc([CFG.favNFL, CFG.favNHL].filter(Boolean).join(' · ') || 'None')) + row('Sleeper', slc, sl) + row('CBS', CFG.cbsToken && !hl.dead && !bellOff() ? 'ok' : '', esc(cb)); };
   paint();
   if (CFG.sleeperLeague) {
     try {
@@ -2822,6 +2828,7 @@ function openSettings(banner) {
     <label class="row"><span class="k">Your team</span><select id="sfSlTeam"><option value="${esc(CFG.sleeperRoster)}">${CFG.sleeperRoster ? 'Loading…' : 'Load teams first'}</option></select></label>
     <button class="row btn" id="sfSlLoad">Load teams</button></div></section>
   <section class="sec flush"><h2><span>CBS</span></h2><div>
+    <label class="row"><span class="k">BELL</span><select id="sfBell"><option value="">Shown</option><option value="off" ${bellOff() ? 'selected' : ''}>Hidden until next season</option></select></label>
     <label class="row"><span class="k">Token</span><input id="sfCbs" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(CFG.cbsToken)}" placeholder="Paste token"></label>
     <a class="row btn" id="sfCbsOpen" target="_blank" rel="noopener" href="${esc(CFG.cbsLeagueUrl || '#')}">Open your league page ↗</a>
     <label class="row"><span class="k">League page</span><input id="sfCbsUrl" type="url" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(CFG.cbsLeagueUrl)}" placeholder="https://….football.cbssports.com"></label>
@@ -2865,8 +2872,8 @@ function openSettings(banner) {
   const drawWatch = () => { $('#sfWatch').innerHTML = Object.entries(PROV).map(([k, P]) => { const i = watchSel.indexOf(k); return `<button class="row svc${i >= 0 ? ' on' : ''}" data-svc="${k}" aria-pressed="${i >= 0}"><span class="n">${i >= 0 ? i + 1 : ''}</span><span class="k">${esc(P.app)}<small>${esc([P.tv && P.tv !== P.app ? P.tv + ' on TV' : '', P.lang].filter(Boolean).join(' · '))}</small></span></button>`; }).join(''); };
   drawWatch();
   $('#sfWatch').onclick = e => { const b = e.target.closest('[data-svc]'); if (!b) return; const k = b.dataset.svc; watchSel = watchSel.includes(k) ? watchSel.filter(x => x !== k) : watchSel.concat(k); drawWatch(); };
-  $('#sfSave').onclick = () => { CFG.watch = watchSel.slice(); CFG.favNFL = $('#sfNfl').value; CFG.favNHL = $('#sfNhl').value; CFG.sleeperLeague = $('#sfSl').value.trim(); CFG.sleeperRoster = $('#sfSlTeam').value; { const t = $('#sfCbs').value.trim(); if (t) setCbsToken(t); else CFG.cbsToken = ''; } CFG.cbsTeam = $('#sfCbsTeam').value; saveCfg(); for (const k in memo) delete memo[k]; MY_NAMES.clear(); toast('Saved'); closeSheet(); };
-  $('#sfReset').onclick = () => { const b = $('#sfReset'); if (b.dataset.armed) { LS.del('cfg'); LS.del('sp_players'); CFG = Object.assign({}, DEFAULTS); MY_NAMES.clear(); FX.data = {}; FX.byTeam = {}; toast('Cleared'); closeSheet(); } else { b.dataset.armed = '1'; b.textContent = 'Tap again to clear everything'; } };
+  $('#sfSave').onclick = () => { CFG.watch = watchSel.slice(); CFG.favNFL = $('#sfNfl').value; CFG.favNHL = $('#sfNhl').value; CFG.sleeperLeague = $('#sfSl').value.trim(); CFG.sleeperRoster = $('#sfSlTeam').value; { const t = $('#sfCbs').value.trim(); if (t) setCbsToken(t); else CFG.cbsToken = ''; } CFG.cbsTeam = $('#sfCbsTeam').value; CFG.cbsOff = $('#sfBell').value ? nflSeason() : 0; saveCfg(); for (const k in memo) delete memo[k]; MY_NAMES.clear(); toast('Saved'); closeSheet(); };
+  $('#sfReset').onclick = () => { const b = $('#sfReset'); if (b.dataset.armed) { LS.del('cfg'); LS.del('sp_players'); CFG = Object.assign({}, DEFAULTS, { cbsOff: 2026, bellOut26: 1 }); MY_NAMES.clear(); FX.data = {}; FX.byTeam = {}; toast('Cleared'); closeSheet(); } else { b.dataset.armed = '1'; b.textContent = 'Tap again to clear everything'; } };
 }
 
 /* =====================================================================
